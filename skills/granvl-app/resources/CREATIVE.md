@@ -201,6 +201,9 @@ platform crop it.
   needs at least one landscape or square image, up to 20 across the ratios,
   plus a square logo of at least 128x128.
 - **Storyboard videos:** 1:1, 4:5 or 9:16 (no 16:9).
+- **UGC presenter videos:** 9:16 (1080x1920) by default; 16:9 (1280x720) when
+  the user asks for a wide one (`create_ugc_video` `aspect: '16:9'`,
+  2026-11-28, from new photos only).
 
 Most library formats default to 1:1, so pass `aspect_ratio` to
 `compose_creative_brief` ('1:1', '4:5', '9:16') and to `generate_image`. On
@@ -328,9 +331,11 @@ ffmpeg -i a.mp4 -i b.mp4 -filter_complex "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1
   -c:a aac -b:a 192k -movflags +faststart ad_joined.mp4           # join two parts of the same size
 ```
 
-- **Keep:** 9:16 at 1080x1920. Another size only by scaling the whole frame
-  down and padding (4:5: `-vf "scale=-2:1350,pad=1080:1350:(ow-iw)/2:0"`),
-  never stretched and never cropped into the face. Cut on a pause: a cut
+- **Keep:** 9:16 at 1080x1920 (a wide video, 16:9 at 1280x720). Another size
+  only by scaling the whole frame down and padding (4:5:
+  `-vf "scale=-2:1350,pad=1080:1350:(ow-iw)/2:0"`), never stretched and never
+  cropped into the face; for a wide video the user wants, make one with
+  `create_ugc_video` `aspect: '16:9'` rather than padding a vertical one. Cut on a pause: a cut
   mid-phrase cuts a burned-in caption, so trim the ends or cut where one
   clip jumps to the next. Never splice words into a sentence the presenter
   did not say; no new claims, testimonials or expert poses.

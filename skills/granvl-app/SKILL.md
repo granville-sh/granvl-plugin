@@ -78,7 +78,7 @@ If you got this skill through the granvl plugin, it updates with the plugin — 
 
 <!-- Maintainers: every PR that adds, renames or removes an MCP tool updates the date and the list below (public tools only: a tool listed only once ads or a store are connected would read as stale), then runs `pnpm build:plugin`. get_skill's `version` is a hash of these files, so the edit is the version bump. -->
 
-Tools last changed: **2026-11-28**. Recently added (always listed):
+Tools last changed: **2026-11-29**. Recently added (always listed):
 
 - `update_domain_legal` (2026-11-18)
 - `create_workspace` (2026-11-02)
@@ -88,6 +88,8 @@ Recently added with video (listed only where `setup_video` is; if `setup_video` 
 - `create_ugc_presenters`, `create_ugc_video` (2026-11-19)
 
 Changed the same day: `setup_video` takes `kind` / `brief` / `script`, `render_video` takes `redo_clip`, and `list_video_runs` / `poll_video_render` report the `clips` and `captions` statuses. The presenter brief of `create_ugc_presenters` and `setup_video` also takes `country` (an older tool list without it still works: the presenter is American). With an older tool list the setup card still asks Slideshow or UGC. Changed 2026-11-20: the brief also takes `look`, the photo style (`washed` Old phone, `natural` Everyday phone, `clean` New phone); an older tool list without it still works: a new presenter gets `washed`, the look as before. Its `motion` also takes `seated` (in a parked car, at a table); an older tool list offers only `walking` and `standing`. Also changed 2026-11-20: `setup_video` takes `template`, a UGC presenter template's id from the Ad templates page (`ugc-…`), and `picks.style_id` takes the same ids; an older tool list still works through `picks.style_id`. Changed 2026-11-25 (Meta, listed once an ad account is connected): `create_meta_adset` takes `destination` (`lead_form` builds an instant-form ad set) and the goals `LEAD_GENERATION` / `QUALITY_LEAD`, and `create_meta_ad` takes `lead_form_id` (then `link_url` is left out). If your `create_meta_ad` has no `lead_form_id`, the connector loaded the older list: ask for the refresh once, and build instant-form ads in Ads Manager meanwhile.
+
+Changed 2026-11-29 (research documents; arguments only, no new tool): new research documents are built from the research block library. `create_research_document` takes `blocks` and `blocks_help`, `replace_research_document` takes `blocks`, `update_research_section` takes `chapter` / `block_id` / `operation` / `blocks` / `sources` / `after` / `before` (several blocks may replace one), and `get_research_document` returns a block document as `blocks_document` (a template also as `template`, its slots left) and takes `blocks_help`; free markdown is refused for a new document, and a title alone creates the foundation template for you to fill, slot by slot, from the workspace's evidence (REFERENCE.md "Research documents are built from blocks"). A research report now also comes back as a read-only `blocks_document` beside its `report` (block writes on a report are refused: grow it with `deepen_offer_research`). If your `create_research_document` has no `blocks`, the connector loaded the older list: ask for the refresh once; meanwhile read and edit existing documents as before and tell the user a new research document needs the refresh.
 
 Changed 2026-11-28 (UGC, b-roll ads; new arguments on an existing tool, no new tool): `create_ugc_video` takes `recipe: 'b-roll'` with `scene` (what the phone films, what is in view, any people, the country, the light, the plain top of the frame, how the camera moves, what moves, the sounds, and `style` `'handheld'` or `'timelapse'`) and `overlay_text` (the words on screen, up to 220 characters): one 10-second vertical clip of phone footage with no presenter, no speech and no captions, and one block of text over it. If your `create_ugc_video` has no `scene` or `overlay_text`, or its `recipe` has no `'b-roll'`, the connector loaded the older list (claude.ai connectors need a refresh to see it): ask for the refresh once; meanwhile tell the user a b-roll ad needs it, and offer a presenter video instead only if they want one.
 
@@ -525,8 +527,9 @@ several client workspaces                  switch_workspace        (by id or nam
 "What have we already tried?"            → get_research_history (BEFORE proposing tests)
 
 "What do we know about <brand/offer>?"   → list_research_documents → get_research_document
-"Write up / file this research"            update_research_section  (one ## section at a time)
-"Start a foundation doc for <offer>"       create_research_document (template, then fill sections)
+"Write up / file this research"            create_research_document { blocks } (blocks_help: true first; blocks only, never markdown)
+"Change part of a research document"       update_research_section { chapter | block_id, operation, blocks, sources? } (heading + markdown for an older foundation doc)
+"Fill the foundation template"             get_research_document → update_research_section { block_id, blocks, sources? } per placeholder slot
 "Save this source / quote"                 save_research_evidence { document_id, items } (creates + links); attach_research_evidence only re-files an existing row
 "Organise the research library"            create_research_folder / update_research_document (folder, tags, status)
 "Record what this test taught us"        → save_learning

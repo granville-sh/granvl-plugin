@@ -204,6 +204,8 @@ platform crop it.
 - **UGC presenter videos:** 9:16 (1080x1920) by default; 16:9 (1280x720) when
   the user asks for a wide one (`create_ugc_video` `aspect: '16:9'`,
   2026-11-28, from new photos only).
+- **UGC b-roll ads:** 9:16 (1080x1920) only, 10 seconds (`create_ugc_video`
+  `recipe: 'b-roll'`, 2026-11-28).
 
 Most library formats default to 1:1, so pass `aspect_ratio` to
 `compose_creative_brief` ('1:1', '4:5', '9:16') and to `generate_image`. On
@@ -251,7 +253,7 @@ audience, never a promise for the next one.
 
 ## 10. UGC: a generated presenter, or the advertiser films it
 
-Two ways to make UGC-style video, and the user picks:
+Three ways to make UGC-style video, and the user picks:
 
 - **A generated presenter** (`setup_video { kind: 'ugc', script, brief }`,
   SKILL.md): a made-up person talks to camera in a phone-selfie video with
@@ -268,6 +270,14 @@ Two ways to make UGC-style video, and the user picks:
   craft: contractions, short sentences, numbers as words ("fifteen years"),
   "Honestly," as a lead-in, one clip's worth per group of sentences, the call
   to action last; the tool says the length limits.
+- **A b-roll ad** (`create_ugc_video { recipe: 'b-roll', scene,
+  overlay_text }`, 2026-11-28): ten seconds of ordinary phone footage of a
+  place, no presenter and no speech, with one block of text on top in the
+  TikTok look. The call makes three photos of the scene, the user picks one
+  on the card (the one cost question), and one clip is made from it with the
+  place's own sound. Use it when the message carries the ad (a "POV:" line,
+  a plain fact, a question) and a person on screen would not add to it.
+  See "Writing a b-roll ad" below.
 - **The advertiser films it** (below): for a lead-gen brand the strongest
   UGC is often the owner, broker, agent or installer on their own phone.
   granvl writes it, they film it, granvl files and tests it. One kit per
@@ -300,6 +310,63 @@ Two ways to make UGC-style video, and the user picks:
 Never script anyone to pose as a customer, and never write results they
 cannot document. A spokesperson says "we" and "our clients". A testimonial is
 a real customer's own words, used with their permission.
+
+### Writing a b-roll ad
+
+You write the `scene` from the offer; you write `overlay_text` with the user.
+
+**The scene** reads like one ordinary moment someone filmed and left in
+their camera roll:
+
+- `what`: what the phone films, as a phrase ("looking along a quiet
+  residential street of single-family houses on an overcast morning, the
+  phone held at chest height pointing ahead"). One place, one moment.
+- `details`: four to eight plain, specific things in view ("bins at the end
+  of a driveway", "a mug of coffee with steam rising"). No brand names, no
+  words on signs or screens, no logos, no licence plates: they are refused.
+- `people`: incidental at most, small, seen from behind or from the side,
+  their faces not clear ("A few people are small in the distance, seen from
+  behind, their faces not clear."), or "There are no people in view." Never
+  anyone looking at, facing or talking to the camera, and never a selfie,
+  a portrait or a close-up: the footage is generated, and a face would read
+  as a real person.
+- `country`: where the market is (the United States by default), so the
+  houses, cars and street furniture match.
+- `light`: one sentence; flat overcast light reads as most real.
+- `top`: what fills the plain top third of the frame (sky, a plain wall):
+  the text sits over the upper middle, so keep that part empty.
+- `camera`: how the phone is held ("handheld and almost still, with the
+  small natural sway of a hand, drifting very slowly to the left."). It does
+  not pan to a new view or follow anyone.
+- `motion`: what moves in the ten seconds, small and continuous (steam,
+  leaves, a car passing, a person walking away). No new subject taking over
+  the frame.
+- `sounds`: the place's own sounds, three to five. No speech, no music.
+
+**`style: 'timelapse'`** is a phone propped up and left recording, about an
+hour played in ten seconds, slightly jittery. It was tested on someone
+working at a desk, seen from behind ("you run the business and the
+marketing" angles), and its fixed wording speaks of a person, a desk and a
+screen: use it for that kind of scene only, with `camera` "completely
+fixed, as the phone is leaning on a shelf: no movement at all." Everything
+else is `handheld` (the default).
+
+**The text** (`overlay_text`, up to 220 characters) is the ad: one idea in
+plain words, the way people post it ("POV: your roof is 15+ years old and
+you have no idea what a new one costs. Get a free estimate before winter
+does it for you."). It is set 24 characters a line, white with a black
+outline, for the whole video, so 6 to 9 short lines is the sweet spot. No
+emoji, no word longer than a line (a long URL), and never a first-person
+result or testimonial ("I saved $400"): the footage is generated.
+
+**Sound:** the clip carries the place's own sound only. Tell the user that
+on TikTok a trending sound is added in TikTok when they post it (granvl
+never adds music to it). The finished ad is generated footage: the user
+turns on the platform's AI label when they launch it.
+
+The scene and the text are fixed once saved: for a change, make a new
+b-roll video. New photos of the same scene: `approve_video_stills
+{ approve: false }`, then `render_video`.
 
 ---
 

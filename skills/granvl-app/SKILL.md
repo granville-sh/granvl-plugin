@@ -633,6 +633,9 @@ several client workspaces                  switch_workspace        (by id or nam
                                                                   for constants; idempotent)
 "Hook this up to Lead Distro"             → set_leaddistro_destination (campaign + source ids + x-api-key
                                                                   from the Inbound API Specs page; test_lead while verifying)
+"Hook this up to Juiced"                  → set_form_destination (input https://usejuiced.com/api/v1/leads,
+                                                                  api_key = the source's API token, field_mappings
+                                                                  [{ juiced_field, form_field }]; zip is required)
 "Pause / rename / reorder a destination" → update_form_destination (enabled, label, sort_order 0 = primary,
 "Change the hidden fields it sends"                               hidden_fields)
 "Map / copy ActiveCampaign fields"       → get_form_destinations (meta.acFields = AC's fields + required flags,
@@ -648,8 +651,10 @@ several client workspaces                  switch_workspace        (by id or nam
                                                                   runs with problems (missing required fields
                                                                   per variant). deliver_to:[id] posts a real
                                                                   test: LeadProsper / Lead Distro in their
-                                                                  test mode; CRMs make a REAL contact, so ask
-                                                                  first and relay cleanup)
+                                                                  test mode; Juiced only if Test mode is on
+                                                                  for the source (else a real lead); CRMs
+                                                                  make a REAL contact, so ask first and relay
+                                                                  cleanup)
 
 "Verify phone numbers / block bot leads" → set_sms_verification  (funnel-level; texted 6-digit code
                                                                   gates the form; 100 free per team,
@@ -686,7 +691,7 @@ The contract after `create_funnel_from_template`:
 
 1. **Creating the funnel is the easy half — the copy adaptation IS the build.** The instantiated pages carry the template's example vertical and placeholder copy ("Your Brand", the template's own questions). Rewrite headline, questions, options, and thank-you copy for the user's actual product. Adapt as **copy surgery**: swap text and colors while keeping the template's structure, classes, and step wiring intact — the quiz JS (`data-step`, `var TOTAL=N`, hidden answer fields) is load-bearing. If you change the number of steps or options, renumber `data-step`, update `var TOTAL`, and keep one hidden input per option-question key.
 2. The response's `pages[].variantIds` names exactly the variants to adapt — re-read each (`get_variant_html`) when done and confirm no template copy survived.
-3. **Wire lead delivery** — template forms point at the built-in fallback until a destination is configured (`get_form_destinations` / `set_form_destination`; LeadProsper with a field map: `set_leadprosper_destination`; Lead Distro: `set_leaddistro_destination`).
+3. **Wire lead delivery** — template forms point at the built-in fallback until a destination is configured (`get_form_destinations` / `set_form_destination`; LeadProsper with a field map: `set_leadprosper_destination`; Lead Distro: `set_leaddistro_destination`; Juiced: `set_form_destination` with `api_key` + `field_mappings`).
 4. End with a preview link (`create_preview_link`) so the user can see the adapted funnel.
 
 ## New funnel vs. new variant — default to new
@@ -832,7 +837,7 @@ After publishing (or before handing over a preview for review):
 2. **Walk every page** via the test link. Confirm each renders, the copy is right, and nothing breaks at mobile width. Quizzes: click through every step, including validation errors (submit empty once).
 3. **Submit a test lead through the test link** with obviously fake data (first name "Test", `test@example.com`). Confirm the submit redirects to the thank-you page and `get_funnel_stats` (range `24h`) shows the visit and the conversion.
 4. **Clean up — mandatory.** When testing is done, call `cleanup_test_data(funnel_id)`. It deletes every test row and heals the stats. Never skip this; never leave test traffic in a funnel you hand over.
-5. **Verify real delivery once** when you wired a NEW destination: a test-drive submit can't prove the CRM field mapping, so finish with `send_test_lead(funnel_id)`. It posts to Webhook / GHL / Zapier and dry-runs everything else, returning each destination's exact payload and problems (fix every `error` problem first). For a real end-to-end check on another type, ask the user, then call it again with `deliver_to: ["<destination id>"]` — LeadProsper and Lead Distro go in their official test mode; a CRM gets a real contact — and relay `cleanup` so they confirm + delete it.
+5. **Verify real delivery once** when you wired a NEW destination: a test-drive submit can't prove the CRM field mapping, so finish with `send_test_lead(funnel_id)`. It posts to Webhook / GHL / Zapier and dry-runs everything else, returning each destination's exact payload and problems (fix every `error` problem first). For a real end-to-end check on another type, ask the user, then call it again with `deliver_to: ["<destination id>"]` — LeadProsper and Lead Distro go in their official test mode; Juiced is a test only when the user switched Test mode on for the source in Juiced (otherwise a real lead); a CRM gets a real contact — and relay `cleanup` so they confirm + delete it.
 6. **Tell the user what you tested** in one or two lines.
 
 Note: the SMS verification popup is skipped in test mode (no SMS spend on tests) — if the funnel uses 2FA and the user wants it proven, do one real submit with their phone number.

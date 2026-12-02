@@ -635,7 +635,8 @@ several client workspaces                  switch_workspace        (by id or nam
                                                                   from the Inbound API Specs page; test_lead while verifying)
 "Hook this up to Juiced"                  → set_form_destination (input https://usejuiced.com/api/v1/leads,
                                                                   api_key = the source's API token, field_mappings
-                                                                  [{ juiced_field, form_field }]; zip is required)
+                                                                  [{ juiced_field, form_field }]; zip always, the
+                                                                  source decides the rest: ask the user)
 "Pause / rename / reorder a destination" → update_form_destination (enabled, label, sort_order 0 = primary,
 "Change the hidden fields it sends"                               hidden_fields)
 "Map / copy ActiveCampaign fields"       → get_form_destinations (meta.acFields = AC's fields + required flags,

@@ -872,7 +872,7 @@ If `warnings` is empty, the funnel is live and you're done — tell the user the
 
 | Code                       | Budget                 | The usual fix                                                                                                                   |
 | -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `html_too_large`           | 150 KB pre-compression | Trim sections, move giant inline SVG/data-URIs to uploaded assets                                                               |
+| `html_too_large`           | 150 KB of your HTML    | Trim sections, move giant inline SVG/data-URIs to uploaded assets                                                               |
 | `image_too_large`          | 300 KB per image       | Compress/resize (WebP/AVIF at rendered dimensions), `upload_image`, re-reference                                                |
 | `render_blocking_external` | 0 in `<head>`          | Add `async`/`defer`; if it's `cdn.tailwindcss.com`, your Tailwind precompile fell back — fix the disallowed pattern and re-save |
 | `inline_script_too_large`  | 80 KB total            | Prefer CSS-only interactivity; delete dead JS                                                                                   |

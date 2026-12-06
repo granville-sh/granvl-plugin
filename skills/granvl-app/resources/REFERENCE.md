@@ -207,7 +207,7 @@ Account-level domains + which funnels are connected. `brand_id` narrows to one b
 
 #### `create_domain` `{ domain }`
 
-Creates the domain in `PENDING`. The user adds DNS records; you call `verify_domain` to advance it. The response carries `ownershipRecord` + `ingressRecord`, and **sometimes a third block, `edgeRecords`** — present when the root domain is registered with another hosting account. Relay every record verbatim, including `edgeRecords`; without that one the SSL certificate is never issued even though the other two checks succeed.
+Creates the domain in `PENDING`. Returns `records`, every DNS record in order: ownership TXT; routing (A `@` for a root domain, CNAME for a subdomain); a `_vercel` TXT when present (required: added beside any existing value, never replacing it); an optional www CNAME for a root domain. Relay `warnings`, give the user every required record, then `verify_domain`.
 
 #### `get_domain` `{ domain_id }`
 
@@ -215,11 +215,11 @@ Verification progress. Don't poll faster than once per ~30 seconds. While `sslSt
 
 #### `verify_domain` `{ domain_id }`
 
-Runs our checks (TXT-ownership at `_granville-verify.<domain>` AND routing CNAME/A) and then asks the edge whether it has accepted the domain. Returns `{ verified, status, message }` plus DNS instructions when checks fail. If our checks succeed but the edge still needs its own record, `verified` is `false` and `extraRecords` holds the exact record to add — relay it verbatim and call again after it resolves. Safe to call repeatedly while waiting for propagation.
+Checks the ownership TXT, where the domain points (root: every A ours, no AAAA; subdomain: its CNAME ours; Cloudflare proxying reported) and the edge. Returns `working` (= `verified`), `problems` (one sentence each: relay them) and `records` with each `status`. A domain is never marked working until all pass; attach a funnel only after `working: true`. Safe to call repeatedly.
 
 #### `get_domain_dns_records` `{ domain_id }`
 
-Returns the exact records to publish (TXT ownership + CNAME/A routing). Pair with `verify_domain` after the user has set them.
+Returns `records`, the same list as `create_domain`. Pair with `verify_domain` after the user has set them.
 
 #### `update_domain_tracking` `{ domain_id, meta_pixel_id?, ga4_measurement_id?, google_ads_conversion_id?, google_ads_conversion_label?, google_tag_id?, google_ads_tracking_mode?, attribution_consent_mode?, trusted_form_default?, tiktok_pixel_id?, google_tag_manager_id?, microsoft_ads_uet_tag_id?, sms_sender_name? }`
 

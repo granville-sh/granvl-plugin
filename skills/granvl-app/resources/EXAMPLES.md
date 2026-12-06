@@ -440,7 +440,7 @@ If `publish_funnel` throws an error, the funnel isn't ready. The error message l
 | Block reason | Fix |
 |---|---|
 | "Funnel must have a domain connected" | `update_funnel({ domain_id })` after the user has registered a domain via `create_domain` |
-| "Domain must be verified before publishing" | Tell the user to add the DNS record + wait; check with `get_domain` |
+| "Domain must be verified before publishing" | Give the user every record from `get_domain_dns_records`; check with `verify_domain` and relay its `problems` |
 | "Page N variant weights must sum to 100 (currently X)" | `set_weights` with corrected values |
 | "Page N must have at least one variant" | `create_variant` for that page |
 | "URL "/slug" conflicts with funnel "X" on this domain" | Rename the page slug via the legacy UI (no MCP tool yet) or use a different domain |
@@ -457,27 +457,32 @@ If `publish_funnel` throws an error, the funnel isn't ready. The error message l
 create_domain({ domain: "quote.example.com" })
 ```
 
-Returns `status: PENDING` and DNS instructions.
+Returns `status: PENDING`, `records` (every DNS record the domain needs, in order) and `warnings`. Relay each warning in plain words (for example "this address already has a website; adding these records moves it to granvl").
 
-### Step 2 — Tell the user the DNS step
+### Step 2: Give the user ALL the records
 
-> Added `quote.example.com`. To verify it, add this DNS record to your provider:
+Copy the table from `records` as returned (host and value exactly; the values below are only an example). A subdomain gets an ownership TXT plus a CNAME:
+
+> Added `quote.example.com`. Add both of these records at your DNS provider:
 >
-> | Type | Name | Value |
+> | Type | Host | Value |
 > |---|---|---|
+> | TXT | _granville-verify.quote | cmexampletoken0001 |
 > | CNAME | quote | cname.vercel-dns.com |
 >
-> Once that propagates (usually 5-10 minutes), tell me and I'll attach it to the Northline funnel.
+> Tell me once they're saved and I'll check them.
+
+A root domain (`example.com`) gets an **A** record on `@` instead of a CNAME, plus an optional `www` CNAME so www.example.com also works. If `records` includes a `_vercel` TXT, tell the user to add it beside any `_vercel` record already there, not to replace it.
 
 Don't poll the domain status. Wait for the user to confirm.
 
-### Step 3 — When the user confirms
+### Step 3: When the user confirms, verify
 
 ```
-get_domain({ domain_id: "<id>" })
+verify_domain({ domain_id: "<id>" })
 ```
 
-If `status: ACTIVE`, attach:
+Only when it returns `working: true`, attach:
 
 ```
 update_funnel({
@@ -486,7 +491,7 @@ update_funnel({
 })
 ```
 
-If still `PENDING`, ask the user to wait or check their DNS records.
+If `working: false`, relay its `problems` (they say what was found and what to change) and verify again after the user fixes them. DNS can take up to an hour to propagate. Never attach a funnel to a domain that isn't working.
 
 ### Step 4 — Publish (this is what activates variants)
 

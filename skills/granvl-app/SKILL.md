@@ -89,6 +89,8 @@ Recently added with video (listed only where `setup_video` is; if `setup_video` 
 
 Changed the same day: `setup_video` takes `kind` / `brief` / `script`, `render_video` takes `redo_clip`, and `list_video_runs` / `poll_video_render` report the `clips` and `captions` statuses. The presenter brief of `create_ugc_presenters` and `setup_video` also takes `country` (an older tool list without it still works: the presenter is American). With an older tool list the setup card still asks Slideshow or UGC. Changed 2026-11-20: the brief also takes `look`, the photo style (`washed` Old phone, `natural` Everyday phone, `clean` New phone); an older tool list without it still works: a new presenter gets `washed`, the look as before. Its `motion` also takes `seated` (in a parked car, at a table); an older tool list offers only `walking` and `standing`. Also changed 2026-11-20: `setup_video` takes `template`, a UGC presenter template's id from the Ad templates page (`ugc-…`), and `picks.style_id` takes the same ids; an older tool list still works through `picks.style_id`. Changed 2026-11-25 (Meta, listed once an ad account is connected): `create_meta_adset` takes `destination` (`lead_form` builds an instant-form ad set) and the goals `LEAD_GENERATION` / `QUALITY_LEAD`, and `create_meta_ad` takes `lead_form_id` (then `link_url` is left out). If your `create_meta_ad` has no `lead_form_id`, the connector loaded the older list: ask for the refresh once, and build instant-form ads in Ads Manager meanwhile.
 
+Changed 2026-12-06 (domains; fields only, no new tool, nothing to refresh): `create_domain` and `get_domain_dns_records` return `records`, every DNS record the domain needs in order (the ownership TXT; the routing record, A for a root domain and CNAME for a subdomain; a `_vercel` TXT when the edge asks for one; an optional www CNAME for a root domain), and `create_domain` returns `warnings` to relay (the address already has a website, a mail host, Cloudflare) and refuses reserved names, IP addresses and domains that do not exist in one plain sentence. `verify_domain` now also checks where the domain points and returns `working`, `problems` and `records` with what it found; a domain is never marked working until everything passes, so attach a funnel only after `working: true`. www is no longer attached at create: granvl adds it once its own record points here. A domain that never connects is taken off after 14 days (Settings → Domains → Try again adds it back).
+
 Changed 2026-11-29 (research documents; arguments only, no new tool): new research documents are built from the research block library. `create_research_document` takes `blocks` and `blocks_help`, `replace_research_document` takes `blocks`, `update_research_section` takes `chapter` / `block_id` / `operation` / `blocks` / `sources` / `after` / `before` (several blocks may replace one), and `get_research_document` returns a block document as `blocks_document` (a template also as `template`, its slots left) and takes `blocks_help`; free markdown is refused for a new document, and a title alone creates the foundation template for you to fill, slot by slot, from the workspace's evidence (REFERENCE.md "Research documents are built from blocks"). A research report now also comes back as a read-only `blocks_document` beside its `report` (block writes on a report are refused: grow it with `deepen_offer_research`). If your `create_research_document` has no `blocks`, the connector loaded the older list: ask for the refresh once; meanwhile read and edit existing documents as before and tell the user a new research document needs the refresh.
 
 Changed 2026-11-28 (UGC, b-roll ads; new arguments on an existing tool, no new tool): `create_ugc_video` takes `recipe: 'b-roll'` with `scene` (what the phone films, what is in view, any people, the country, the light, the plain top of the frame, how the camera moves, what moves, the sounds, and `style` `'handheld'` or `'timelapse'`) and `overlay_text` (the words on screen, up to 220 characters): one 10-second vertical clip of phone footage with no presenter, no speech and no captions, and one block of text over it. If your `create_ugc_video` has no `scene` or `overlay_text`, or its `recipe` has no `'b-roll'`, the connector loaded the older list (claude.ai connectors need a refresh to see it): ask for the refresh once; meanwhile tell the user a b-roll ad needs it, and offer a presenter video instead only if they want one.
@@ -562,9 +564,14 @@ several client workspaces                  switch_workspace        (by id or nam
                                            # weight=0 is the single source of truth
                                            # for "off". Status is owned by publish.
 
-"Connect this domain"                    → create_domain
-                                           [user adds DNS]
-                                           update_funnel        (domain_id)
+"Connect this domain"                    → create_domain        (relay `warnings`; give the user EVERY
+                                                                  record in `records`: ownership TXT, then
+                                                                  A @ for a root domain / CNAME for a
+                                                                  subdomain, plus the optional www CNAME
+                                                                  of a root domain, "so www also works")
+                                           [user adds ALL the records]
+                                           verify_domain        (until working: true; relay `problems`)
+                                           update_funnel        (domain_id; only once working)
 
 "Serve this funnel at customer.com/"     → update_funnel        (domain_id)
 "Make this the homepage"                   update_page          (slug: "/")
@@ -967,7 +974,7 @@ Renaming or deleting a folder is dashboard-only.
 
 ## What this skill does NOT cover
 
-- **Initial domain DNS setup** — the user adds the CNAME themselves; you verify after by polling `get_domain`.
+- **Initial domain DNS setup**: the user adds the records at their DNS provider themselves. Give them every record from `create_domain` (or `get_domain_dns_records`): the ownership TXT and the routing record (A for a root domain, CNAME for a subdomain), plus www for a root domain. Then `verify_domain` until `working: true`, relaying its `problems`; attach a funnel only after that.
 - **Stripe / payments / billing** — out of scope. Use `data-pages-convert` to mark the click; the checkout is theirs.
 - **Email lifecycle / nurture** — Granvl routes form submissions to user-chosen integrations. Don't try to send mail from the platform.
 - **Multi-page quizzes** — every quiz is single-page; authoring blocks multi-QUIZ funnel shapes.

@@ -161,6 +161,39 @@ beat, plus an end card of about 2.6 seconds. `pause` adds its own seconds.
 Check `estimated_seconds` on the storyboard before `render_video`, and trim
 lines rather than speeding the voice up.
 
+**Cartoon story ads (changed 2026-12-05 and 2026-12-06):** about 60 seconds, vertical 9:16
+only, every scene a 5-second animated clip from its drawn frame. One made-up
+person tells their own story in the first person, in this order: the hook, who
+I am, the problem, what I tried, the turn, the payoff, the ask.
+
+| Scenes | Words a scene | Length |
+|---|---|---|
+| 10 to 14 | about 10 to 13 (13 at most) | about 45 to 70 s with the end card |
+
+- A 13-word line reads in about 5 seconds, the length of its clip; a longer
+  line is refused naming the scene, so split it into two scenes. A line that
+  still runs past its clip finishes over the scene's drawn frame.
+- Describe the one character once in `characters` (age, build, face, hair,
+  clothes): it goes into every scene, so every frame draws the same person.
+  Never a real person, a celebrity or a character from a show, film or game,
+  and never name a show, studio or model.
+- Each scene's `visual` is what the frame shows; its `action` is what moves in
+  the clip (a gesture, a reaction, rain falling). Nobody talks to camera: the
+  narration carries the words.
+- The narrator is one of six (2026-12-06), in `narrator_options`: Brian, Will
+  and Adam (male), Sarah, Bella and Matilda (female). Do not ask for it while
+  writing: the voice comes after the storyboard. The user plays the samples
+  and picks on the drawn board (the storyboard card of `review_video_stills`),
+  and the pick goes with the approval. No other voice narrates a story.
+- Cost: about 45 credits a scene before the narration and render, so a
+  12-scene story is about 613 credits, roughly four times a stills video of the
+  same script. Show the user the written board and its split before drawing,
+  then the drawn board, with the narrator pick, before any clip (SKILL.md
+  "Cartoon story ads").
+- Music and voice change afterwards on the same run (`render_video`
+  `music_track_id` / `voice_id`): the render only, or the voice and the render.
+  The narrator can still change after the video exists, to another of the six.
+
 ---
 
 ## 6. Briefing a raw clip (`generate_video`)
@@ -201,6 +234,7 @@ platform crop it.
   needs at least one landscape or square image, up to 20 across the ratios,
   plus a square logo of at least 128x128.
 - **Storyboard videos:** 1:1, 4:5 or 9:16 (no 16:9).
+- **Cartoon story ads:** 9:16 (720x1280) only (2026-12-05).
 - **UGC presenter videos:** 9:16 (1080x1920) by default; 16:9 (1280x720) when
   the user asks for a wide one (`create_ugc_video` `aspect: '16:9'`,
   2026-11-28, from new photos only).
@@ -348,16 +382,29 @@ hour played in ten seconds, slightly jittery. It was tested on someone
 working at a desk, seen from behind ("you run the business and the
 marketing" angles), and its fixed wording speaks of a person, a desk and a
 screen: use it for that kind of scene only, with `camera` "completely
-fixed, as the phone is leaning on a shelf: no movement at all." Everything
-else is `handheld` (the default).
+fixed, as the phone is leaning on a shelf: no movement at all."
+
+**`style: 'propped'`** (2026-12-05) is a phone propped up and left
+recording at normal, real-time speed: no time-lapse, no slow motion, the
+camera completely fixed. It was tested on someone working at a desk in a
+bright, minimal room, seen side-on from a phone on the floor against the
+far wall, and its fixed wording also speaks of a person, a desk and
+screens: use it for that kind of scene only, with `camera` "completely
+fixed, as the phone is leaning against the wall: no movement at all."
+Everything else is `handheld` (the default).
 
 **The text** (`overlay_text`, up to 220 characters) is the ad: one idea in
 plain words, the way people post it ("POV: your roof is 15+ years old and
 you have no idea what a new one costs. Get a free estimate before winter
 does it for you."). It is set 24 characters a line, white with a black
-outline, for the whole video, so 6 to 9 short lines is the sweet spot. No
-emoji, no word longer than a line (a long URL), and never a first-person
-result or testimonial ("I saved $400"): the footage is generated.
+outline, for the whole video, so 6 to 9 short lines is the sweet spot. Or
+write it as a list, one item per line ("wake up", "coffee", "launch the
+ads", "leads come in", "repeat"): when every line is up to 24 characters,
+the lines are kept exactly as written (blank lines dropped, 12 lines at
+most, a longer list is refused); if any line is longer, the whole text is
+wrapped as plain words. No emoji, no word longer than a line (a long URL),
+and never a first-person result or testimonial ("I saved $400"): the
+footage is generated.
 
 **Sound:** the clip carries the place's own sound only. Tell the user that
 on TikTok a trending sound is added in TikTok when they post it (granvl

@@ -344,6 +344,8 @@ After every call: `save_learning` with the audience, the concept, the metric
    - Both can be mixed, 1-5 videos in total. Same copy limits as the image ad, plus 1-5 long headlines (at most 90 characters each).
    - YouTube processing takes minutes, so a call with `creative_ids` can return `pending: true` with no ad: call it again with the same arguments a few minutes later and granvl reuses the uploads (nothing is uploaded twice).
 
+   **AI label (`ai_generated`, both Demand Gen ad tools):** `true` declares the creative images or videos (never the logo) as AI-generated: the advertiser's attestation on each asset (`synthetic_content_info`, `IS_SYNTHETIC`, `ADVERTISER_ATTESTED`), and Google decides how it labels the ad. Left out, images are not declared, and on the video ad only `creative_ids` videos granvl's own UGC engine made are; `youtube_urls` only with `true`. `false` sends nothing. Google hands back an asset it already holds for the same media, so granvl reads the declared assets back and sets the attestation on any that lack it; if Google refuses that, the ad is still created and `ai_label.warnings` names the assets: tell the user before it runs. If Google refuses the declared upload itself, nothing is created and it is never re-sent without the declaration. The result's `ai_label` says what was declared and why. Search ads have no such setting.
+
 Then tell the user which switch to flip, from `status_decision.off_switch`: for a new campaign, review + turn **the campaign** on in **Google Ads** (the ad group and ad underneath are already enabled); for an ad group you added to an existing campaign, turn **that ad group** on.
 
 ### Ongoing management (DG weekly loop)

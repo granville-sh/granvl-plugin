@@ -9,15 +9,25 @@ You are operating against an **AI-native landing page platform**. The user has c
 
 **Read this skill before generating page HTML or calling any MCP tool.** The platform has specific runtime conventions: forms are auto-rewritten at serve time, tracking is auto-injected, certain template tokens are substituted server-side, and per-funnel tracking secrets (CAPI, GA4) are kept off the client. If you ignore these, the pages still serve but tracking, A/B routing, conversion attribution, or auto-optimization will silently break.
 
-## Your tool list is tiered — a missing tool is a signal, not a dead end
+## Your tool list is tiered: a missing tool is a signal, not a dead end
 
 `tools/list` does not show every tool. What you see depends on the workspace:
 
-- **Core tools** (funnels, pages, variants, domains, brand kit, delivery, stats, learnings, workspace context, credits) — always listed.
-- **Ad-platform tools** (`create_meta_campaign`, `create_google_search_campaign`, `create_microsoft_search_campaign`, `create_tiktok_campaign`, keyword / audience / location lookups, creatives, testing flows) — listed once the workspace has an ad account connected on the dashboard's Ads page, or when the MCP URL carries `?tools=all`.
-- **Staff helpers** — staff only; you will never need them.
+- **Core tools** (funnels, pages, variants, domains, brand kit, delivery, stats, learnings, workspace context, credits): always listed.
+- **Ad-platform tools** (`create_meta_campaign`, `create_google_search_campaign`, `create_microsoft_search_campaign`, `create_tiktok_campaign`, keyword / audience / location lookups, creatives, testing flows): listed once the workspace has an ad account connected on the dashboard's Ads page, or when the MCP URL carries `?tools=all`.
+- **Staff helpers**: staff only; you will never need them.
 
-So: if the user asks for a Meta / Google / Microsoft / TikTok campaign and you do not see those tools, **do not say granvl can't do it**. Step zero is connecting the ad account (Settings → Ads, or the Ads page) — tell the user that, then reconnect / refresh the tool list. A tool you were not shown still runs if you call it by name, so calling `create_meta_campaign` on a workspace that just connected works even before the list refreshes. `get_ad_data_status` tells you which platforms are connected.
+**A tool this skill describes is not in your list?** Never say granvl can't do it. Tell the user once, in this order, and never retry or loop on it:
+
+1. **Refresh the tool list, then start a new chat.** Most clients load granvl's tool list once, when the user connects, and keep it: tools added since, and the ad-platform tools of an account connected later, stay hidden until a refresh.
+   - Codex: ChatGPT Plugins, select Granvl, Refresh, then a new chat. Signing in again or restarting Codex does not refresh the list.
+   - claude.ai: Settings → Connectors → granvl → refresh, or remove and re-add it, then a new chat. ChatGPT: the granvl connector's settings.
+   - Claude Code and Cursor list the tools again on every connect: restart, or reconnect the server (`/mcp` in Claude Code).
+   - Any other client: remove and re-add the granvl server.
+2. **An ad-platform tool still missing?** The workspace needs an ad account connected (Settings → Ads, or the Ads page; `get_ad_data_status` says which platforms are) or the MCP address `?tools=all`. Then refresh again.
+3. **Still missing?** It is a staff helper, or a feature not on for this workspace yet (see "Tool list freshness" below).
+
+A tool you were not shown still runs on the server if your client lets you call it by name; many clients only call listed tools, so this is no substitute for the refresh.
 
 The skill itself is the same shape: `get_skill` returns SKILL.md plus an index of resource files; fetch a resource with `get_skill({ file: 'resources/META-ADS.md' })` the moment a task needs it.
 
@@ -70,7 +80,7 @@ If you got this skill through the granvl plugin, it updates with the plugin — 
 - Optionally, at the start of a session, call `get_skill` with `since_version` set to the version you last saw. `upToDate: true` → you're current, carry on. By default the response is SKILL.md plus a file index; fetch a resource with `get_skill({ file: 'resources/PAGE-BUILDING.md' })` when a task needs it, or `include: 'all'` to install every file.
 - Otherwise the response carries `version` and `files[]` (each `{ path, content }`). You can read the files straight from the response. If your client keeps a local copy, `installPaths` names the directory for your client (`claude`, `codex`, `other`); writing there is optional and never required to use granvl.
 - It's read-only — `get_skill` never edits the server's skill.
-- **The skill names a tool your tool list doesn't have?** Unless it is a tiered tool (the ad-platform tools before an ad account is connected, or a staff helper; see the top of this file), your host cached granvl's tool list when the connector was added and the list has changed since; `toolsVersion` in every `get_skill` answer names the live set. Tell the user once to refresh the granvl connector (claude.ai: Settings → Connectors → granvl → refresh, or remove and re-add it; ChatGPT: the granvl connector's settings), then keep working with the tools you have: say it once per conversation, never retry or loop on it.
+- **The skill names a tool your tool list doesn't have?** Most likely your client loaded granvl's tool list before that tool shipped or before an ad account was connected; `toolsVersion` in every `get_skill` answer names the live set. Follow the steps at the top of this file (first: refresh the tool list and start a new chat), then keep working with the tools you have: say it once per conversation, never retry or loop on it.
 
 ---
 
@@ -88,6 +98,10 @@ Recently added with video (listed only where `setup_video` is; if `setup_video` 
 - `create_ugc_presenters`, `create_ugc_video` (2026-11-19)
 
 Changed the same day: `setup_video` takes `kind` / `brief` / `script`, `render_video` takes `redo_clip`, and `list_video_runs` / `poll_video_render` report the `clips` and `captions` statuses. The presenter brief of `create_ugc_presenters` and `setup_video` also takes `country` (an older tool list without it still works: the presenter is American). With an older tool list the setup card still asks Slideshow or UGC. Changed 2026-11-20: the brief also takes `look`, the photo style (`washed` Old phone, `natural` Everyday phone, `clean` New phone); an older tool list without it still works: a new presenter gets `washed`, the look as before. Its `motion` also takes `seated` (in a parked car, at a table); an older tool list offers only `walking` and `standing`. Also changed 2026-11-20: `setup_video` takes `template`, a UGC presenter template's id from the Ad templates page (`ugc-…`), and `picks.style_id` takes the same ids; an older tool list still works through `picks.style_id`. Changed 2026-11-25 (Meta, listed once an ad account is connected): `create_meta_adset` takes `destination` (`lead_form` builds an instant-form ad set) and the goals `LEAD_GENERATION` / `QUALITY_LEAD`, and `create_meta_ad` takes `lead_form_id` (then `link_url` is left out). If your `create_meta_ad` has no `lead_form_id`, the connector loaded the older list: ask for the refresh once, and build instant-form ads in Ads Manager meanwhile.
+
+Changed 2026-12-09 (arguments, no new tool): `create_meta_adset` takes `city_keys` (each `{ key, radius?, distance_unit? }` or a plain key), `zip_keys`, `excluded_city_keys` and `excluded_zip_keys` (Meta, listed once an ad account is connected), every key from `search_meta_locations` and checked with Meta (META-ADS.md step 2). An older tool list still works: the server reads the arguments whether or not your list shows them.
+
+Changed 2026-12-09 (an argument, no new tool, nothing to refresh): `list_ad_creatives` takes `preview_ids` (up to 8 per call) and attaches a picture of each creative to the result, so you can look at the library before picking; it also takes `kind` / `folder_id` filters. An older tool list still works: the server reads the arguments whether or not your list shows them.
 
 Changed 2026-12-07 (Meta, listed once an ad account is connected; new arguments on an existing tool, no new tool, nothing to refresh): `create_meta_adset` takes `verified_advertiser` `{ beneficiary_id, payer_id? }`, `regional_regulated_categories` and `regional_regulation_identities` (the beneficiary and payer Meta can ask for on an ad set), and `template_adset_id` copies them from the template. An older tool list still works: the server reads the arguments whether or not your list shows them. When Meta refuses an ad set for a missing advertiser, the reply lists the advertisers already on the account and the ways forward (META-ADS.md "Verified advertiser").
 
@@ -121,7 +135,7 @@ Changed 2026-11-25 (arguments and fields, no new tool): `get_variant` / `get_fun
 
 Changed 2026-11-27 (Google, listed once an ad account is connected; an argument, no new tool): `create_google_demand_gen_campaign` takes `devices` (`MOBILE`, `DESKTOP`, `TABLET`, `CONNECTED_TV`) to restrict a Demand Gen campaign to those devices. If yours has no `devices`, the connector loaded the older list: ask for the refresh once, and meanwhile tell the user to set Devices on the campaign in Google Ads before turning it on.
 
-On your first turn, alongside `get_workspace_context`, check these names against the tools you actually have. One missing means your connector loaded granvl's tool list before it shipped: tell the user once, in plain words, that granvl has new tools their connection hasn't loaded and ask them to refresh the granvl connector (claude.ai: Settings → Connectors → granvl → refresh, or remove and re-add it, then start a new chat; ChatGPT: the granvl connector's settings; Claude Code: restart the session). Then carry on with the tools you have: never block the task on it, and don't repeat it in the same conversation. If the request needs the missing tool itself, say this action needs the refresh and offer the dashboard path meanwhile (legal links: Settings → Domains → Manage → About).
+On your first turn, alongside `get_workspace_context`, check these names against the tools you actually have. One missing means your connector loaded granvl's tool list before it shipped: tell the user once, in plain words, that granvl has new tools their connection hasn't loaded and ask them to refresh the tool list and start a new chat (step 1 at the top of this file gives the step for their client). Then carry on with the tools you have: never block the task on it, and don't repeat it in the same conversation. If the request needs the missing tool itself, say this action needs the refresh and offer the dashboard path meanwhile (legal links: Settings → Domains → Manage → About).
 
 ---
 
@@ -297,7 +311,7 @@ The decision tree below routes each question to its tool. Universal habits:
 
 ## Paid ads — universal invariants (all platforms)
 
-granvl can build ad campaigns on Meta, Google (Search + Demand Gen), Microsoft (Bing) and TikTok directly from the conversation. The platform tools appear in your list once an ad account is connected (see "Your tool list is tiered" above) — if they are missing, connecting the account is step zero. These invariants hold on EVERY platform (server-enforced — don't fight them):
+granvl can build ad campaigns on Meta, Google (Search + Demand Gen), Microsoft (Bing) and TikTok directly from the conversation. The platform tools appear in your list once an ad account is connected. If they are missing, follow "Your tool list is tiered" above: refresh the tool list first, then check the ad account is connected. These invariants hold on EVERY platform (server-enforced — don't fight them):
 
 - **One switch, always — the status rule (server-decided, 2026-11-09).** There is exactly ONE paused switch above anything granvl creates, and granvl never enables anything inside something that is or has been live:
   - **A new campaign is always created PAUSED.** It is the switch.
@@ -330,7 +344,7 @@ granvl can build ad campaigns on Meta, Google (Search + Demand Gen), Microsoft (
   - **Refused:** political ads on Google and Microsoft; credit repair on Google; bail bonds and third-party tech support; US debt relief on Google unless an Owner or Admin confirmed non-profit credit counselling status; debt-relief and addiction lead generation on Microsoft.
   - **Certification categories** (Google US health insurance, LegitScript addiction treatment, Google locksmith / garage door verification, gambling, dating) return `attestations_needed`: tell the user a workspace Owner or Admin confirms it in granvl, at Settings → Compliance. You can't confirm it.
   - You may tighten a category but never loosen one (a looser value is ignored with a warning); the user sets a brand's or funnel's category in its Ad category setting, and only an Owner or Admin can loosen one or dismiss a detected one there. Every result carries `ad_category { value, source, restrictions, warnings, attestations_needed, detection }` (campaign creates add `declared` and `inherited_from`): read the warnings to the user. The Google and Microsoft ad tools also return `copy_warnings` (a copy review for the platform and the category, plus the landing-page disclosures for credit and lending): read them to the user and fix the copy where they apply; the ad is built either way. While the roll-out switch is on warn, would-be refusals come back as warnings starting "Not enforced yet"; treat them as refusals. When granvl refuses, relay the reason and don't look for another route. This is not legal advice, and the platform makes the final call.
-  - On a Meta special-ad-category campaign Meta fixes the audience, and granvl refuses any adjustment before writing: no location exclusions (target provinces / states with `region_keys` instead), age stays 18–65+, gender `all`, no `interest_ids`.
+  - On a Meta special-ad-category campaign Meta fixes the audience, and granvl refuses any adjustment before writing: no location exclusions (target provinces / states with `region_keys` or cities with `city_keys` instead), age stays 18–65+, gender `all`, no `interest_ids`.
 - **Microsoft limits:** negative keywords are PHRASE/EXACT only; country targeting currently US / CA / GB / AU only.
 - **After a guarded platform write,** rely on Granvl's audited write path and next warehouse sync. Do not manually re-record the entity.
 

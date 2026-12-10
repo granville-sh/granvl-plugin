@@ -88,8 +88,9 @@ If you got this skill through the granvl plugin, it updates with the plugin — 
 
 <!-- Maintainers: every PR that adds, renames or removes an MCP tool updates the date and the list below (public tools only: a tool listed only once ads or a store are connected would read as stale), then runs `pnpm build:plugin`. get_skill's `version` is a hash of these files, so the edit is the version bump. -->
 
-Tools last changed: **2026-11-29**. Recently added (always listed):
+Tools last changed: **2026-12-10**. Recently added (always listed):
 
+- `cleanup_test_data` (2026-12-10; a staff helper before, listed for every workspace now)
 - `update_domain_legal` (2026-11-18)
 - `create_workspace` (2026-11-02)
 
@@ -98,6 +99,8 @@ Recently added with video (listed only where `setup_video` is; if `setup_video` 
 - `create_ugc_presenters`, `create_ugc_video` (2026-11-19)
 
 Changed the same day: `setup_video` takes `kind` / `brief` / `script`, `render_video` takes `redo_clip`, and `list_video_runs` / `poll_video_render` report the `clips` and `captions` statuses. The presenter brief of `create_ugc_presenters` and `setup_video` also takes `country` (an older tool list without it still works: the presenter is American). With an older tool list the setup card still asks Slideshow or UGC. Changed 2026-11-20: the brief also takes `look`, the photo style (`washed` Old phone, `natural` Everyday phone, `clean` New phone); an older tool list without it still works: a new presenter gets `washed`, the look as before. Its `motion` also takes `seated` (in a parked car, at a table); an older tool list offers only `walking` and `standing`. Also changed 2026-11-20: `setup_video` takes `template`, a UGC presenter template's id from the Ad templates page (`ugc-…`), and `picks.style_id` takes the same ids; an older tool list still works through `picks.style_id`. Changed 2026-11-25 (Meta, listed once an ad account is connected): `create_meta_adset` takes `destination` (`lead_form` builds an instant-form ad set) and the goals `LEAD_GENERATION` / `QUALITY_LEAD`, and `create_meta_ad` takes `lead_form_id` (then `link_url` is left out). If your `create_meta_ad` has no `lead_form_id`, the connector loaded the older list: ask for the refresh once, and build instant-form ads in Ads Manager meanwhile.
+
+Changed 2026-12-10 (`cleanup_test_data` listed for everyone, with new arguments): it takes `session_ids` (up to 50) and `dry_run`, to remove REAL sessions the user made while testing on the plain live URL (their submits count as real leads and conversions). Dry run first, show the user the sessions, remove only the ones they confirm; the removal is two-step and permanent (REFERENCE.md `cleanup_test_data`). If `cleanup_test_data` is not in your list, the connector loaded the older list: ask for the refresh once; meanwhile the user can remove a lead from the funnel's Leads tab (the lead's sidebar, **Mark as test lead**, Owners and Admins).
 
 Changed 2026-12-09 (arguments, no new tool): `create_meta_adset` takes `city_keys` (each `{ key, radius?, distance_unit? }` or a plain key), `zip_keys`, `excluded_city_keys` and `excluded_zip_keys` (Meta, listed once an ad account is connected), every key from `search_meta_locations` and checked with Meta (META-ADS.md step 2). An older tool list still works: the server reads the arguments whether or not your list shows them.
 
@@ -886,14 +889,16 @@ Assume the user is not technical and will NOT ask for this. An untested funnel i
 
 After publishing (or before handing over a preview for review):
 
-1. **Get a test-drive link:** `create_test_link(funnel_id)` returns the LIVE page URLs with a signed test token. Everything you do on those URLs runs the real flow (forms, validation, qualification, thank-you redirect, tracking) but **nothing reaches the user's CRM or ad platforms**, and every analytics row is tagged as test — so you can test as hard as you like without the client seeing junk leads.
+1. **Get a test-drive link first, before anyone tests:** never test on the plain live URL, and when the user wants to try the funnel themselves, give them the test link too. A submit on the plain URL is a real lead: delivered to their CRM, counted as a conversion, reported to the ad platforms. `create_test_link(funnel_id)` returns the LIVE page URLs with a signed test token. Everything you do on those URLs runs the real flow (forms, validation, qualification, thank-you redirect, tracking) but **nothing reaches the user's CRM or ad platforms**, and every analytics row is tagged as test, so you can test as hard as you like without the client seeing junk leads.
 2. **Walk every page** via the test link. Confirm each renders, the copy is right, and nothing breaks at mobile width. Quizzes: click through every step, including validation errors (submit empty once).
 3. **Submit a test lead through the test link** with obviously fake data (first name "Test", `test@example.com`). Confirm the submit redirects to the thank-you page and `get_funnel_stats` (range `24h`) shows the visit and the conversion.
-4. **Clean up — mandatory.** When testing is done, call `cleanup_test_data(funnel_id)`. It deletes every test row and heals the stats. Never skip this; never leave test traffic in a funnel you hand over.
+4. **Clean up, every time.** When testing is done, call `cleanup_test_data(funnel_id)` (no `session_ids`). It deletes every test row and heals the stats. Never skip this; never leave test traffic in a funnel you hand over.
 5. **Verify real delivery once** when you wired a NEW destination: a test-drive submit can't prove the CRM field mapping, so finish with `send_test_lead(funnel_id)`. It posts to Webhook / GHL / Zapier and dry-runs everything else, returning each destination's exact payload and problems (fix every `error` problem first). For a real end-to-end check on another type, ask the user, then call it again with `deliver_to: ["<destination id>"]` — LeadProsper and Lead Distro go in their official test mode; Juiced is a test only when the user switched Test mode on for the source in Juiced (otherwise a real lead); a CRM gets a real contact — and relay `cleanup` so they confirm + delete it.
 6. **Tell the user what you tested** in one or two lines.
 
-Note: the SMS verification popup is skipped in test mode (no SMS spend on tests) — if the funnel uses 2FA and the user wants it proven, do one real submit with their phone number.
+Note: the SMS verification popup is skipped in test mode (no SMS spend on tests). If the funnel uses 2FA and the user wants it proven, do one real submit with their phone number, then remove that visit as below.
+
+**Someone already tested on the plain live URL?** Their visits count as real leads, conversions and qualified leads. Remove them with `cleanup_test_data { funnel_id, session_ids, dry_run: true }`: find the sessions with `list_session_journeys` or `get_analytics_events` (`type: CONVERSION`, around the time they tested), show the user the dry run's list, and remove only the sessions they confirm (the call without `dry_run` asks for their approval first). Tell them what stays: the lead already sent to their CRM and any conversion already reported to an ad platform. In the dashboard the same removal is **Mark as test lead** in a lead's sidebar on the funnel's Leads tab.
 
 If any link in that chain fails, fix it before reporting the funnel as done.
 

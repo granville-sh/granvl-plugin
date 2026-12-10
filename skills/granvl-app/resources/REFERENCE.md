@@ -89,11 +89,20 @@ Mints (or refreshes) the funnel's **shareable stakeholder preview URL** — one 
 
 #### `create_test_link` `{ funnel_id }`
 
-**Test-drive the LIVE funnel without delivering leads.** Returns the live page URLs with a signed `?gv_test` token (24h expiry). Visits through those URLs run the whole real flow — forms, validation, qualification, thank-you redirect, tracking — but nothing is delivered to the user's destinations, no ad-platform/pixel fires happen, and every analytics row is tagged as test. Test mode covers the whole visit (survives the TY redirect). SMS verification is skipped in test mode. Requires an active domain (drafts: use `create_preview_link`). Caveat: a test submit can't prove the CRM field mapping — use `send_test_lead` for the one final delivery check.
+**Test-drive the LIVE funnel without delivering leads.** Returns the live page URLs with a signed `?gv_test` token (24h expiry). Visits through those URLs run the whole real flow (forms, validation, qualification, thank-you redirect, tracking) but nothing is delivered to the user's destinations, no ad-platform/pixel fires happen, and every analytics row is tagged as test. Test mode covers the whole visit (survives the TY redirect). SMS verification is skipped in test mode. Requires an active domain (drafts: use `create_preview_link`). Caveat: a test submit can't prove the CRM field mapping; use `send_test_lead` for the one final delivery check. **Get this link before anyone tests**, you or the user: a submit on the plain live URL is a real lead (delivered to their CRM, counted as a conversion, reported to the ad platforms).
 
-#### `cleanup_test_data` `{ funnel_id }`
+#### `cleanup_test_data` `{ funnel_id, session_ids?, dry_run? }`
 
-Deletes every test-drive row for the funnel (tagged analytics events, form-submission audit rows, their lead qualifications) and recomputes the affected rollups. **Call this as the last step of every test session** — deletion is what keeps the funnel's stats clean. A retention cron purges test rows older than 24h as a backstop; don't rely on it.
+Without `session_ids`: deletes every test-drive row for the funnel (tagged analytics events, form-submission audit rows, their lead qualifications, and the journeys of sessions that were only test traffic) and recomputes the affected rollups. **Call this as the last step of every test session**: deletion is what keeps the funnel's stats clean. A retention cron purges test rows older than 24h as a backstop; don't rely on it.
+
+With `session_ids` (up to 50 per call): removes REAL sessions the user made while testing on the plain live URL. Each session on this funnel goes whole: its analytics events (the conversion among them), form-submission audit row, lead qualification, the lead capture row in the Leads tab with its delivery records, and its session journey; then the rollup days those events were on are recomputed. Ids not on this funnel come back in `notFound` (never an error).
+
+1. Find the candidates: `list_session_journeys` (start time, device, variants, UTMs, converted) or `get_analytics_events` with `type: CONVERSION` and a time window around the user's test. MCP exposes session ids only (`sess_…`); no submission id or contact detail.
+2. Call with `dry_run: true`. Nothing changes; the reply lists each session (`firstSeen`, `variantIds`, `device`, `source`, `conversions`, `leads`, `qualified`) and `wouldRemove`. Show it to the user and let them say which sessions are theirs.
+3. Call again without `dry_run`, naming only the confirmed sessions. That call returns a summary and a `confirmation_token` instead of deleting (the two-step contract); relay the summary, and send the token only after the user says yes.
+4. Relay `cannotUndo`: the lead already sent to their destinations stays there, and a conversion already reported to an ad platform stays counted there (and in the platform numbers granvl syncs back). `adPlatformSends` counts the server-side sends granvl recorded for those sessions.
+
+A lead can sit under a different session id than its conversion (the visitor's IP changed between viewing and submitting). If the reply's message says a lead may still show in the Leads tab, the user removes it there: **Mark as test lead** in the lead's sidebar (Owners and Admins).
 
 ### Pages
 

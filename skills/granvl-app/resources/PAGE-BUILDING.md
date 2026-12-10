@@ -124,9 +124,12 @@ submitStrategy === "juiced"       — Juiced (usejuiced.com) ping-post. Same
                                     token as Authorization: Bearer (CORS
                                     keepalive; a native form POST can't send
                                     it), adds transaction_id, then redirects
-                                    to _next. The verdict (accepted /
-                                    rejected / duplicate) lands in the lead
-                                    table. zip is required.
+                                    to _next. A network failure (no answer
+                                    at all) is retried once with the same
+                                    body; the transaction_id keeps Juiced
+                                    from creating a second lead. The verdict
+                                    (accepted / rejected / duplicate) lands
+                                    in the lead table. zip is required.
 submitStrategy === "klaviyo"      — Klaviyo list subscription (ecommerce
                                     newsletter / waitlist / quiz email capture).
                                     Write an ORDINARY <form>; the baked adapter

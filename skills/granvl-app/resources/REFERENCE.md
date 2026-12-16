@@ -53,9 +53,11 @@ A `name` you choose follows SKILL.md "Naming" (`northline_delivery_hiring`), and
 
 Pages come back empty (no variants yet) — call `create_variant` next.
 
-#### `update_funnel` `{ funnel_id, name?, platform?, domain_id?, conversion_type?, thank_you_view_conversion?, validate_phone_enabled?, validate_email_enabled?, trusted_form_enabled?, goal? }`
+#### `update_funnel` `{ funnel_id, name?, platform?, domain_id?, conversion_type?, thank_you_view_conversion?, validate_phone_enabled?, validate_email_enabled?, trusted_form_enabled?, goal?, phone_tap_converts?, call_tracking_enabled?, send_qualified_calls_to_ads? }`
 
 Provide `domain_id: null` to disconnect. No `status` arg — `publish_funnel` / `unpublish_funnel` own status. `conversion_type` (`LEAD | PURCHASE | SIGN_UP | SUBSCRIBE | ADD_TO_CART | INITIATE_CHECKOUT | CONTACT | SCHEDULE | SUBMIT_APPLICATION | null`) is the event every connected ad platform receives on a conversion (Meta Lead, GA4 generate_lead, …); `null` sends none. Lead funnels and booking-widget funnels get one on their own (see `publish_funnel`); click-through and thank-you-only funnels need it set here (live pages switch within minutes, no re-publish). The other args: `thank_you_view_conversion` (count TY-page arrival as a conversion — for third-party iframe-embed forms that redirect to the TY page, see PAGE-BUILDING §2d), `validate_phone_enabled` / `validate_email_enabled` (silent real-number / real-mailbox checks at submit, inline error, no texted code), `trusted_form_enabled` (TrustedForm snippet + `xxTrustedFormCertUrl` field on every lead for TCPA consent proof) — a submit is held up to 2 s for the cert, and each lead row records cert present / missing (Lead capture tab flag + banner), `goal` ∈ `LEAD | SALE | BOOKING | null` (the funnel's outcome goal — drives which KPIs dashboards lead with). Qualification rules go through `set_qualification_rule`, not here; the integration phone format (E.164 / 10-digit / etc.) is set in the dashboard funnel **Integrations** tab, not via MCP.
+
+Phone calls (default off; "Phone call outcomes" below): `phone_tap_converts` (a `tel:` tap also fires the conversion, like `data-pages-convert`; taps count either way), `call_tracking_enabled` (the page hands its session id to the call platform), `send_qualified_calls_to_ads` (qualified calls go to the ad platforms as `conversion_type`). The reply's `phone_calls` echoes them.
 
 #### Two-step confirmation (irreversible tools)
 
@@ -392,9 +394,11 @@ Declare the typed form-field schema for the funnel (funnel-level — variants sh
 
 Visitors, views, conversions, click-throughs, bounces, plus per-variant breakdown over the window. Each variant row has `primaryMetric` (`conversions` | `clickThrus`) — use that to know which number is the optimization target. Sorted by primary metric desc (winner first). **This is the tool for "is this working?"** — `get_funnel` is structure-only.
 
+Phone: when the window has phone taps or reported calls, `totals` and every variant row also carry `phoneTaps` (sessions that tapped a `tel:` link), `calls`, `callsConnected` and `callsQualified` (outcomes the call platform posted). The fields are absent when there were none; test traffic is left out.
+
 #### `get_variant_stats` `{ variant_id, range?, start?, end? }`
 
-Single variant's metrics + funnel totals for context.
+Single variant's metrics + funnel totals for context (with `phoneTaps` / `calls` / `callsConnected` / `callsQualified` when the funnel had any in the window).
 
 #### `get_funnel_timeseries` `{ funnel_id, granularity?, range?, start?, end? }`
 
@@ -406,7 +410,7 @@ Portfolio rollup across **all** funnels in the workspace. `group_by: 'funnel'` (
 
 #### `get_analytics_events` `{ funnel_id?, variant_id?, type?, utm_source?, device?, range?, start?, end?, limit? }`
 
-**Forensics / debugging** — individual raw events, newest first. Curated **zero-PII** projection per event: opaque session/visitor IDs, device/browser/OS, coarse geo (country+region), full UTM + click attribution, referer, scroll depth, time on page, conversion type/value/action/quality, and our structured `metadata` — **never** form field values. Filter by `type` (`VIEW | CONVERSION | CLICK_THROUGH | BOUNCE | CUSTOM | FORM_SUBMIT | STEP_VIEW | STEP_COMPLETE`), `utm_source`, `device`, and a window. `limit` default 50, max 500 (`truncated` flag). For _analysis_ prefer the aggregating tools above — reach here to inspect "why didn't this session convert?".
+**Forensics / debugging** — individual raw events, newest first. Curated **zero-PII** projection per event: opaque session/visitor IDs, device/browser/OS, coarse geo (country+region), full UTM + click attribution, referer, scroll depth, time on page, conversion type/value/action/quality, and our structured `metadata` — **never** form field values. Filter by `type` (`VIEW | CONVERSION | CLICK_THROUGH | BOUNCE | CUSTOM | FORM_SUBMIT | STEP_VIEW | STEP_COMPLETE | PHONE_TAP`), `utm_source`, `device`, and a window. `limit` default 50, max 500 (`truncated` flag). For _analysis_ prefer the aggregating tools above — reach here to inspect "why didn't this session convert?".
 
 #### `get_funnel_analysis` `{ funnel_id }`
 
@@ -617,7 +621,7 @@ Read the workspace's **Morning Brief** — one per PST day, written by a daily c
 
 #### `get_step_funnel` `{ funnel_id, period? }`
 
-Per-step drop-off for a quiz / multi-step funnel (from `data-step` STEP_VIEW events): visitors per step, % retained, drop-off %, dwell, abandons, and `largestDropIndex` — the step to rewrite. `period` ∈ `24h | 7d | 30d | all` (default 7d). `hasData=false` until step events land.
+Per-step drop-off for a quiz / multi-step funnel (from `data-step` STEP_VIEW events): visitors per step, % retained, drop-off %, dwell, abandons, and `largestDropIndex` — the step to rewrite. `period` ∈ `24h | 7d | 30d | all` (default 7d). `hasData=false` until step events land. A funnel with 2+ landing / quiz / form pages returns `level: "page"`: the steps are its pages in flow order, and a quiz / form page row carries `questions[]`, one breakdown per variant.
 
 #### `get_segmented_stats` `{ funnel_id, dimension, range?, start?, end? }`
 
@@ -685,7 +689,23 @@ Manual override (`source: MANUAL`). Webhook updates beat manual; manual beats ru
 
 #### `get_qualify_webhook_url` `{}`
 
-Returns a deal-close webhook URL bound to the current workspace. Paste into the user's CRM / Zapier; the CRM POSTs back when a deal closes with `{ session_id, qualified, value?, reason? }`. The workspace URL is stored only as a fingerprint: the FIRST call creates it and returns it once — later calls return `url: null` + its prefix and never rotate it (the user rotates from the funnel's Qualification tab). Pass `domain_id` for a domain's own URL, which can be re-read any time.
+Returns a deal-close webhook URL bound to the current workspace. Paste into the user's CRM / Zapier; the CRM POSTs back when a deal closes with `{ session_id, qualified, value?, reason? }`. The workspace URL is stored only as a fingerprint: the FIRST call creates it and returns it once — later calls return `url: null` + its prefix and never rotate it (the user rotates from the funnel's Qualification tab). Pass `domain_id` for a domain's own URL, which can be re-read any time. The same URL takes phone call outcomes with `?source=callrail | ringba | call` (see "Phone call outcomes" below).
+
+#### Phone call outcomes
+
+A call platform posts each call to the qualify URL. granvl keeps the outcome only: vendor, a hash of its call id, connected, duration, qualified, value, stage, call time. **Dropped on arrival, whatever the field is called:** caller and tracking numbers, recording and transcript links, caller name, city or carrier, any free text.
+
+Joining the visit: with `call_tracking_enabled` the page sets a first-party cookie `granvl_sid` and pushes the Ringba tag `{ type: 'User', granvl_sid }` (the visit's session id, `sess_` + 16 characters), only once consent allows; `window.granvl.sessionId` and the `granvl:session` event carry it too. The platform needs a number pool on the page to tie a call to a visit.
+
+- **CallRail** (`?source=callrail`, read as CallRail sends it): Cookie Capture, add custom cookie `granvl_sid` (website pools only); Webhooks, the URL in **Post-Call** and **Call Modified** (a Call Modified post updates the stored call by its `id`). Read: `id`, `custom.granvl_sid`, `answered`, `duration`, `start_time`, `value`, `lead_status` (`good_lead` qualified, `not_a_lead` not).
+- **Ringba** (`?source=ringba`): URL Parameters, add one with Reporting Menu Name `User` and key `granvl_sid`; Pixels, one POST JSON pixel per event: `{"call_id":"[Call:InboundCallId]","session_id":"[tag:User:granvl_sid]","event":"connected","duration":"[Call:ConnectionLengthInSeconds]","value":"[Call:ConversionAmount]","started_at":"[Call:CallDateTime]"}`, `event` set to `incoming`, `connected` or `converted` (counts as qualified). Ringba does not retry a failed pixel.
+- **Any other** (`?source=call`): `{ call_id, session_id, connected?, qualified?, duration? (seconds), value?, started_at?, stage? }`. `stage` maps through the domain's CRM stage map; `funnel_id` narrows the match.
+
+Not documented by the vendors, so confirm with one test call: when CallRail reads the cookie and whether a later Good lead mark sends Call Modified; whether a Ringba tag pushed after the number is assigned reaches the call (the page sets both a moment after load).
+
+`call_id` is the idempotency key: a repeat updates the same call, and missing fields never erase stored ones. Reply: `{ ok, matched: true, call: { id, funnelId, variantId, connected, durationSec, qualified, value, stage, stageLabel, at, test, created } }`, or `{ ok, matched: false, reason, message }` (not stored) when no visit on the URL's domain matches. Credit goes to the variant of the last phone tap before the call, else the last page viewed. Test-drive calls are kept apart.
+
+`send_qualified_calls_to_ads`: once per call, as the funnel's `conversion_type`, only with a connected platform, inside each platform's window (Meta 7 days with a Meta click id, GA4 72 h, TikTok 7 days, Microsoft within 1 h of the call), with the visit's consent, never when the visit already went out as the same event. Fire log rows say "Qualified call"; each send is audited.
 
 ### Sessions + journeys
 
@@ -1302,6 +1322,7 @@ Every `AnalyticsEvent` includes:
 - **`schemaVersion`**: bumped when fields are added so future trainers can filter.
 - **Conversion fields** (when `type=CONVERSION`): `conversionAction` (`'form_submit' | 'click_through' | 'embedded_widget'`) is the load-bearing attribute — query/group/dedup on this. `conversionQuality` (`'qualified' | 'unqualified' | null`) is populated by the qualification gate. `metadata.trigger` is forensic provenance only (`'client_listener' | 'ty_page_fallback' | 'outbound_click' | 'server_form_submit'`) and not load-bearing.
 - **`CLICK_THROUGH` event type** (separate from `CONVERSION + action=click_through`): intra-funnel page navigation only — the visitor moved between pages of the funnel via an internal link. NOT a user-facing conversion.
+- **`PHONE_TAP` event type**: a `tel:` tap, once per page load; with `phone_tap_converts` also `CONVERSION + action=click_through + trigger=phone_tap` (not from the injected legal footer). `metadata` is `{ element, section }` (header, nav, main, section, aside, footer, legal_footer), never the number.
 
 Raw events stay the single source of truth. Aggregations live in `SessionJourney` (per-session denormalized) — there is no separate per-day rollup table.
 

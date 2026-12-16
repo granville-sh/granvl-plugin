@@ -287,6 +287,7 @@ The action attribute is the load-bearing field. The trigger is just provenance �
 | Clicks internal link from LANDING → QUIZ                                                   | `CLICK_THROUGH` event (separate event type for intra-funnel navigation — NOT a conversion). The serve-side script auto-rewrites internal links to carry `_cv`.                                                                                                      |
 | Clicks `data-pages-convert` outbound link from any page                                    | `CONVERSION + action=click_through` on the **page where the click happened**. THANK_YOU pages use this for "post-arrival outbound engagement" (e.g. book-a-call buttons).                                                                                           |
 | Books a meeting inside an embedded Calendly/Cal.com/HubSpot/Acuity/SavvyCal/TidyCal iframe | `CONVERSION + action=embedded_widget + metadata.provider=<provider>` on the **page hosting the embed**. ONLY fires when the variant has `embedded_widget` set — see §2c below.                                                                                      |
+| Taps a phone number (`<a href="tel:...">`)                                                 | `PHONE_TAP` on the **page where the tap happened**, once per page load (the number is never sent). With the funnel's `phone_tap_converts` on, also `CONVERSION + action=click_through + trigger=phone_tap`, once per visitor tab.                                   |
 
 **Dedup is action-keyed**: a visitor doing both a form-submit and a click-through on the same funnel within 24h counts as two distinct conversions, not one. `embedded_widget` is its own action and dedupes independently.
 
@@ -302,6 +303,7 @@ The injected `window.pagesTrack` is available for custom interactions (video-wat
 - Internal links between funnel pages (the serve route auto-attributes via `_cv`)
 - Form submit buttons (form-submit listener handles attribution)
 - Anchor links that scroll within the same page
+- Phone links (`tel:`): they are tracked on their own. Whether a tap converts is the funnel's setting (`update_funnel({ phone_tap_converts: true })`), so the same page behaves right whichever way the user wants it. Write the number as a plain link: `<a href="tel:+15551234567">(555) 123-4567</a>`. For call tracking with a number pool, the vendor's number-swap script goes in the domain's custom-script slots (`update_domain_scripts`), never in the variant HTML.
 
 ## 2b. Multi-step quizzes — single page
 

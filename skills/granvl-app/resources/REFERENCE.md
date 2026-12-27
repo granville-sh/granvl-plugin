@@ -114,11 +114,11 @@ Pages with slugs, types, variant counts. Lighter than `get_funnel` when you only
 
 #### `create_page` `{ funnel_id, name, slug, type, qualification_audience? }`
 
-`type` ∈ `LANDING | QUIZ | THANK_YOU | FORM | MAGNET` (MAGNET = post-conversion lead-magnet content — never a funnel step, never a conversion). Slug must be lowercase alphanumeric + hyphens, OR `"/"` to serve at the connected domain root. Unique within the funnel, and — the root `"/"` included — unique across all LIVE funnels on the same domain (see the error catalog). A root already live on the domain is refused at create/rename/attach; archive or unpublish the other funnel first. `qualification_audience` ∈ `qualified | unqualified` — THANK_YOU pages only, at most one TY per audience per funnel (see PAGE-BUILDING §8). You usually don't need this — `create_funnel` bootstraps the standard pages.
+`type` ∈ `LANDING | QUIZ | THANK_YOU | FORM | MAGNET` (MAGNET = post-conversion lead-magnet content — never a funnel step, never a conversion). Slug must be lowercase alphanumeric + hyphens, OR `"/"` to serve at the connected domain root. Unique within the funnel, and — the root `"/"` included — unique across all LIVE funnels on the same domain (see the error catalog). A root already live on the domain is refused at create/rename/attach; archive or unpublish the other funnel first. `qualification_audience` ∈ `qualified | unqualified | booked` — THANK_YOU pages only, at most one TY per audience per funnel (see PAGE-BUILDING §8). You usually don't need this — `create_funnel` bootstraps the standard pages.
 
 #### `update_page` `{ page_id, name?, slug?, type?, qualification_audience? }`
 
-Renames or changes the page type; `qualification_audience` (`qualified | unqualified | null`) retargets a THANK_YOU page's audience routing. Same slug rules as `create_page` (incl. `"/"` for the domain root). **Changing slug breaks any deep links** — confirm with the user if the funnel is published.
+Renames or changes the page type; `qualification_audience` (`qualified | unqualified | booked | null`) retargets a THANK_YOU page's audience routing. Same slug rules as `create_page` (incl. `"/"` for the domain root). **Changing slug breaks any deep links** — confirm with the user if the funnel is published.
 
 #### `delete_page` `{ page_id, confirmation_token? }`
 
@@ -126,9 +126,11 @@ Two-step. Cascades variants + events for that page (archived instead when it has
 
 ### Variants
 
-#### `get_page_scaffold` `{ page_type }`
+#### `get_page_scaffold` `{ page_type, thank_you_kind? }`
 
 `page_type` ∈ `LANDING | QUIZ | THANK_YOU | MAGNET`. Returns the canonical, contract-perfect HTML skeleton for that page type — guaranteed zero audit warnings and zero publish auto-fixes. **Call this before authoring any new variant** and replace its `REPLACE:` markers with real content, keeping the structure (control-field placement, form shape, `data-step` sections, `<main>`) exactly as given.
+
+`thank_you_kind` ∈ `booked | qualified_not_booked | not_a_fit`: a finished THANK_YOU page (PAGE-BUILDING §8).
 
 #### `create_variant` `{ page_id, name, html_content, headline, angle_hypothesis, value_proposition, target_audience, form_factor, weight?, headline_type?, cta_type?, angle?, page_style?, embedded_widget?, embedded_widget_config?, allow_new_fields? }`
 
@@ -395,6 +397,8 @@ Declare the typed form-field schema for the funnel (funnel-level — variants sh
 Visitors, views, conversions, click-throughs, bounces, plus per-variant breakdown over the window. Each variant row has `primaryMetric` (`conversions` | `clickThrus`) — use that to know which number is the optimization target. Sorted by primary metric desc (winner first). **This is the tool for "is this working?"** — `get_funnel` is structure-only.
 
 Phone: when the window has phone taps or reported calls, `totals` and every variant row also carry `phoneTaps` (sessions that tapped a `tel:` link), `calls`, `callsConnected` and `callsQualified` (outcomes the call platform posted). The fields are absent when there were none; test traffic is left out.
+
+Thank-you pages: `thankYouPages[]` and each row's `nextStep` carry the next-step rate (PAGE-BUILDING §8).
 
 #### `get_variant_stats` `{ variant_id, range?, start?, end? }`
 
@@ -1095,7 +1099,7 @@ Use the same vocabulary across a single user's variants — analytics breakdowns
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | `LANDING`   | Form-submit listener fires `CONVERSION + action=form_submit` on the source variant at submit time. Internal nav to next page fires `CLICK_THROUGH` (intra-funnel, NOT a conversion).                                                                                                                                                                                           | Main entry pages                                                                           |
 | `QUIZ`      | Same as LANDING — form-submit listener fires `CONVERSION + action=form_submit` at the moment the form is submitted.                                                                                                                                                                                                                                                            | Multi-step assessments                                                                     |
-| `THANK_YOU` | If the visitor arrives via the `_cv` redirect chain AND no client-side fire from the same visitor on the same funnel landed in the last 24h, fires `CONVERSION + action=form_submit + trigger=ty_page_fallback` on the SOURCE variant (deduped fallback). Outbound `data-pages-convert` clicks on TY itself fire `CONVERSION + action=click_through + trigger=outbound_click`. | Post-conversion confirmation + secondary CTAs (book a call, download)                      |
+| `THANK_YOU` | If the visitor arrives via the `_cv` redirect chain AND no client-side fire from the same visitor on the same funnel landed in the last 24h, fires `CONVERSION + action=form_submit + trigger=ty_page_fallback` on the SOURCE variant (deduped fallback). Next steps (booking, call, link, download) count as its next-step rate; no `data-pages-convert` here.                | Post-conversion confirmation + secondary CTAs (book a call, download)                      |
 | `FORM`      | Same as QUIZ — multi-step variant of "form-handler" pages                                                                                                                                                                                                                                                                                                                      | Multi-step forms (financial application, quiz with branching)                              |
 | `MAGNET`    | Nothing — MAGNET pages never count as a funnel step or a conversion, never get a form (validator warns `magnet_has_form`), and don't change click-through derivation.                                                                                                                                                                                                          | Post-conversion lead-magnet content (guide, checklist, video page) linked from the TY page |
 
@@ -1174,7 +1178,6 @@ All conversions are `type=CONVERSION` rows with `conversionAction` set to `form_
 | Multi-step form                                                                                         | LANDING + FORM + THANK_YOU                 | `CLICK_THROUGH` on each upstream nav; `CONVERSION + action=form_submit` on the page hosting the final form when submitted                                                                                                                           | Each form's `_next` points at the next step's URL                                                                                                                                                                                                                                              |
 | Click-out to external                                                                                   | LANDING only                               | `CONVERSION + action=click_through + trigger=outbound_click` on the page where the click happened                                                                                                                                                   | `<a href="..." data-pages-convert>...</a>`                                                                                                                                                                                                                                                     |
 | Single-page click-through funnel                                                                        | LANDING only (with `isClickThrough: true`) | The outbound click IS the conversion (`action=click_through`)                                                                                                                                                                                       | All external `<a>` are auto-tagged `data-pages-convert`. **Create with `create_funnel({ funnel_type: "click_through" })`** — that single arg sets `isClickThrough: true` AND skips the auto-generated thank-you page. Don't use `funnel_type: "standard"` then delete the thank-you afterward. |
-| Post-conversion outbound on TY                                                                          | LANDING + THANK_YOU + outbound CTA         | `CONVERSION + action=form_submit` on LANDING (from the form-submit listener) AND a separate `CONVERSION + action=click_through + trigger=outbound_click` on THANK_YOU (post-arrival outbound). Action-keyed dedup keeps these as two distinct rows. | TY page with `<a href="..." data-pages-convert>`                                                                                                                                                                                                                                               |
 | Booking inside an embedded widget (Calendly / Cal.com / HubSpot / Acuity / SavvyCal / TidyCal / custom) | Any page hosting the embed                 | `CONVERSION + action=embedded_widget + metadata.provider=<provider>` on the hosting page's variant, via the auto-injected postMessage listener. Fires when the variant has `embedded_widget` set, or embeds a GoHighLevel, Calendly or Cal.com calendar. Dedupes independently of the other actions.  | Embed the widget normally in the HTML; provide `embedded_widget` (+ `embedded_widget_config` for `custom`) on `create_variant` / `update_variant` — see PAGE-BUILDING §2c                                                                                                                      |
 | Custom event (video, scroll)                                                                            | Any                                        | `window.pagesTrack('CUSTOM', { metadata })`                                                                                                                                                                                                         | Inline script                                                                                                                                                                                                                                                                                  |
 
@@ -1412,7 +1415,7 @@ Raw events stay the single source of truth. Aggregations live in `SessionJourney
 </html>
 ```
 
-### Thank-you page (with optional outbound CTA)
+### Thank-you page (with an optional next step)
 
 ```html
 <!doctype html>
@@ -1429,7 +1432,6 @@ Raw events stay the single source of truth. Aggregations live in `SessionJourney
       <p class="mt-3 text-zinc-600">Check your email — your quote arrives within 5 minutes.</p>
       <a
         href="https://calendly.com/your-handle/15min"
-        data-pages-convert
         class="mt-8 inline-block rounded-lg bg-zinc-900 px-6 py-3 font-semibold text-white"
       >
         Book a 15-min call →
@@ -1439,7 +1441,7 @@ Raw events stay the single source of truth. Aggregations live in `SessionJourney
 </html>
 ```
 
-The Calendly click fires a second CONVERSION on the THANK_YOU variant tagged `conversionAction: 'click_through'` (with `metadata.trigger: 'outbound_click'` for forensics) — surfaces as the page's "ClickThrus" metric. Action-keyed dedup keeps it as a distinct row from the form-submit conversion that landed earlier.
+The click counts toward the page's next-step rate (PAGE-BUILDING §8). Keep it a plain link: `data-pages-convert` here would send the ad platforms a second conversion for the same lead.
 
 ### Quiz page
 

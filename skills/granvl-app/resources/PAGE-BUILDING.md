@@ -285,7 +285,7 @@ The action attribute is the load-bearing field. The trigger is just provenance �
 | Submits any form (any destination, including external CRMs)                                | `CONVERSION + action=form_submit` on the **source variant**. Fired client-side by the inlined submit listener at the moment of submit, before browser navigation. Survives navigation via `sendBeacon`.                                                             |
 | Submits form → arrives on Granvl TY page (the `_cv` redirect chain still works)            | `CONVERSION + action=form_submit + trigger=ty_page_fallback` on the **source variant**. Deduped against any earlier client-side fire by the same visitor on the same funnel within 24h — only one row lands. Belt-and-suspenders for funnels where the chain works. |
 | Clicks internal link from LANDING → QUIZ                                                   | `CLICK_THROUGH` event (separate event type for intra-funnel navigation — NOT a conversion). The serve-side script auto-rewrites internal links to carry `_cv`.                                                                                                      |
-| Clicks `data-pages-convert` outbound link from any page                                    | `CONVERSION + action=click_through` on the **page where the click happened**. THANK_YOU pages use this for "post-arrival outbound engagement" (e.g. book-a-call buttons).                                                                                           |
+| Clicks `data-pages-convert` outbound link from any page                                    | `CONVERSION + action=click_through` on the **page where the click happened**. Not for THANK_YOU pages: plain links there count toward the next-step rate (§8).                                                                                                    |
 | Books a meeting inside an embedded Calendly/Cal.com/GoHighLevel/HubSpot/Acuity/SavvyCal/TidyCal iframe | `CONVERSION + action=embedded_widget + metadata.provider=<provider>` on the **page hosting the embed**. Fires when the variant has `embedded_widget` set, or embeds a GoHighLevel, Calendly or Cal.com calendar — see §2c below.                                                                                      |
 | Taps a phone number (`<a href="tel:...">`)                                                 | `PHONE_TAP` on the **page where the tap happened**, once per page load (the number is never sent). With the funnel's `phone_tap_converts` on, also `CONVERSION + action=click_through + trigger=phone_tap`, once per visitor tab.                                   |
 
@@ -296,10 +296,10 @@ The injected `window.pagesTrack` is available for custom interactions (video-wat
 **When to add `data-pages-convert` manually:**
 
 - External outbound links that should count as conversions (Calendly, Stripe, app-store)
-- Outbound CTAs on THANK_YOU pages (post-conversion follow-through)
 
 **When NOT to add it:**
 
+- Any link on a THANK_YOU page: the lead was already counted, and the click would send the ad platforms a second conversion. Plain links there count toward the next-step rate (§8)
 - Internal links between funnel pages (the serve route auto-attributes via `_cv`)
 - Form submit buttons (form-submit listener handles attribution)
 - Anchor links that scroll within the same page
@@ -1013,7 +1013,23 @@ A tagged page with no variant in rotation is skipped, so a half-built page never
 - At most **one TY per audience per funnel** — if you try to create a second `qualified` TY, the API rejects. Update the existing one instead with `update_page`.
 - Webhook-back qualification flips (CRM tells us a "qualified" lead is actually unqualified hours later) **don't retroactively re-route** — the user already saw the qualified TY. The qualification record updates, but no redirect happens.
 
-Set on a funnel without a qualification rule? The audience tag is dead config — without a rule, every submit is `qualified=null` and falls through to the "all" TY (or, when every TY is tagged, the first one created). Don't set this until the rule exists.
+Set on a funnel without a qualification rule? The `qualified` / `unqualified` tag is dead config — without a rule, every submit is `qualified=null` and falls through to the "all" TY (or, when every TY is tagged, the first one created). Don't set these two until the rule exists. (`booked` needs no rule.)
+
+### The three thank-you pages
+
+A lead ends one of three ways, and each gets its own page. `get_page_scaffold({ page_type: "THANK_YOU", thank_you_kind })` returns each one finished; replace the `REPLACE:` markers and create the page with the audience it names.
+
+| `thank_you_kind`       | `qualification_audience` | The page's one job                                                                    |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `booked`               | `booked`                 | Get them to show up: what to expect, what to have ready, how to change the time       |
+| `qualified_not_booked` | `qualified`              | Get the call booked: calendar first, a phone number as the second way                 |
+| `not_a_fit`            | `unqualified`            | Close politely: a guide or a referral. Never the calendar                             |
+
+- **Booked page.** When a visitor books in an embedded calendar (`embedded_widget`) on another page of the funnel, granvl counts the booking and moves them to the page tagged `booked` about 1.5 seconds later. Nothing to wire, no rule needed, and a form submit never lands there. No booked page, or no variant in rotation on it: they stay on the calendar's own confirmation. Do not also set a redirect in the calendar's settings.
+- **Every thank-you page needs a next step.** A calendar, a `tel:` link, a link or a file. `create_variant` / `update_variant` warn when it has none.
+- **Next-step rate** is the number to improve on a thank-you page: the share of its visitors who booked in an embedded calendar, tapped a phone number, clicked a link or downloaded a file. `get_funnel_stats` returns it per page in `thankYouPages[]` (`{ pageId, name, audience, visitors, nextSteps, nextStepRatePct, booked, call, link, download }`) and per thank-you variant as `nextStep`. One visitor can take several steps, so the four counts can add up to more than `nextSteps`; footer links are left out.
+- **Do not put `data-pages-convert` on these links.** The lead was already counted; the rate counts plain links on its own.
+- **Video.** The templates carry one hidden `data-video-slot` section, where a video goes. granvl does not host or measure video yet; leave it hidden unless the user has an embed to put in it.
 
 ---
 

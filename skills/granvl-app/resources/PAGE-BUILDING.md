@@ -976,6 +976,8 @@ Every acknowledged edit (and every soft-warn edit that proceeds) is recorded in 
 
 When a funnel has a qualification rule, you can route qualified vs. unqualified leads to different thank-you pages — qualified gets the high-intent CTA ("book your call now"), unqualified gets a softer touchpoint (downsell, nurture content, polite "we'll follow up"). This protects high-value calendar links from low-intent leads and lets you tailor the post-submit experience to the lead's actual value.
 
+**Fastest start:** the `quiz-booked-call` template is this whole funnel (quiz, calendar page for qualified leads, thank-you page for everyone else) with a starting rule already set. `create_funnel_from_template`, then keep the quiz's field names and option values and the rule in step, paste the client's inline calendar embed into the qualified page, and set `embedded_widget` on that variant. Keep `conversion_type` on `LEAD` for any funnel with a form before the calendar: the submit is the Lead. On `SCHEDULE`, every submit reaches the ad platforms as a booking, and the real booking adds nothing.
+
 **Recipe:**
 
 ```
@@ -997,11 +999,13 @@ create_page({
 # Generate the variants for each as usual via create_variant.
 ```
 
-**Routing happens automatically.** When a lead submits, the platform evaluates the rule and redirects to the matching audience-specific TY. Order of precedence:
+**Routing happens automatically, with every form destination** (HubSpot, LeadProsper, Lead Distro, Juiced, Formspree, ActiveCampaign, webhooks, the built-in fallback) and in previews. When a lead submits, the platform evaluates the rule in the browser and points the form's `_next` at the matching audience-specific TY. The form must carry `_next` = `{{THANK_YOU_URL}}`; a page that submits with its own `fetch()` and then navigates itself is not routed. Order of precedence:
 
 1. TY page tagged with the matching audience → redirect there
 2. TY page with no audience tag (= "all") → fall back here
 3. No matching TY at all → honor the form's `_next` (existing behavior)
+
+A tagged page with no variant in rotation is skipped, so a half-built page never receives a lead.
 
 **Constraints:**
 
@@ -1009,7 +1013,7 @@ create_page({
 - At most **one TY per audience per funnel** — if you try to create a second `qualified` TY, the API rejects. Update the existing one instead with `update_page`.
 - Webhook-back qualification flips (CRM tells us a "qualified" lead is actually unqualified hours later) **don't retroactively re-route** — the user already saw the qualified TY. The qualification record updates, but no redirect happens.
 
-Set on a funnel without a qualification rule? The audience tag is dead config — without a rule, every submit is `qualified=null` and falls through to the "all" TY. Don't set this until the rule exists.
+Set on a funnel without a qualification rule? The audience tag is dead config — without a rule, every submit is `qualified=null` and falls through to the "all" TY (or, when every TY is tagged, the first one created). Don't set this until the rule exists.
 
 ---
 

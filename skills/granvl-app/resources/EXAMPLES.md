@@ -824,11 +824,11 @@ get_qualify_webhook_url()
 
 > Set the qualification rule on Northline Hiring: only sessions where `role = CEO` AND `employees >= 100` will be marked qualified at submit time. The dashboard's stats display can switch between Total / Qualified / Both — set this on the funnel via `update_funnel({ statsDisplayMode })`.
 >
-> For deal-close events from your CRM, paste this URL into your CRM's "deal won" automation:
+> For deal-close events from your CRM, paste this URL into the CRM automation that runs when a lead changes stage:
 >
 > `https://app.granvl.com/api/qualify/<token>`
 >
-> The CRM should POST `{ "lead_id": "...", "qualified": true, "value": 12000, "reason": "Closed-Won" }`. Every form submission carries `granville_lead_id` (and `granville_variant_id` / `granville_funnel_id`) — your CRM should map that into its outbound payload. Setup walkthrough is in the funnel settings modal under "How to wire this."
+> The CRM should POST `{ "lead_id": "...", "stage": "Closed Won", "value": 12000 }`. Every form submission carries `granville_lead_id` (and `granville_variant_id` / `granville_funnel_id`) — your CRM should map that into its outbound payload. On GoHighLevel, follow the steps in `gohighlevel.steps` (also in Settings → Domains → Manage → CRM Quality).
 
 ### Step 5 — Backfill consideration
 

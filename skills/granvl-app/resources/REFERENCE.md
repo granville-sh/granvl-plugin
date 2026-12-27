@@ -687,9 +687,9 @@ Returns the rule + two count blocks: `counts` (LeadQualification ledger rows —
 
 Manual override (`source: MANUAL`). Webhook updates beat manual; manual beats rule.
 
-#### `get_qualify_webhook_url` `{}`
+#### `get_qualify_webhook_url` `{ domain_id? }`
 
-Returns a deal-close webhook URL bound to the current workspace. Paste into the user's CRM / Zapier; the CRM POSTs back when a deal closes with `{ session_id, qualified, value?, reason? }`. The workspace URL is stored only as a fingerprint: the FIRST call creates it and returns it once — later calls return `url: null` + its prefix and never rotate it (the user rotates from the funnel's Qualification tab). Pass `domain_id` for a domain's own URL, which can be re-read any time. The same URL takes phone call outcomes with `?source=callrail | ringba | call` (see "Phone call outcomes" below).
+Returns the CRM postback URL. Paste into the user's CRM / Zapier; the CRM POSTs `{ lead_id, stage, qualified?, value?, reason? }` on every pipeline move. Also returns `gohighlevel.steps` and `last_update` (what became of the last post on this URL, and the fix if refused). Pass `domain_id` for a domain's own URL, re-readable any time; the workspace URL is returned once, then `url: null` + its prefix. The same URL takes phone call outcomes with `?source=callrail | ringba | call` (see "Phone call outcomes" below).
 
 #### Phone call outcomes
 
@@ -1244,6 +1244,8 @@ Content-Type: application/json
 ```
 
 `get_qualify_webhook_url({ domain_id })` returns the DOMAIN's own postback URL (one per client CRM, scoped to that domain's funnels, rotateable from Settings → Domains → Manage → CRM Quality); without `domain_id` it returns the workspace fallback URL for funnels with no domain — bound to this workspace and returned ONCE, on the call that creates it (later calls give `url: null`; the user rotates it from the dashboard). Never construct this URL by hand.
+
+**GoHighLevel:** its standard Webhook action is read as sent; walk the user through `gohighlevel.steps`. The stage comes from the pipeline, a Won / Lost opportunity or the appointment status. Leads match by lead ID only (never email or phone), so leads sent before the field was mapped can't be matched. Test: `send_test_lead`, move that contact a stage, read `last_update`.
 
 **Stages (post-submit outcomes).** Two quality signals live on a lead and the dashboard keeps them apart: **fit** (the `qualified` boolean — rule at submit, CRM, or manual) and **outcome** (the furthest CRM stage reached). The CRM sends its own pipeline stage NAME in `stage`; granvl maps it per **domain** to one of ten canonical stages — progress, in order: `CONTACTED → CONVERSATION → BOOKED → NO_SHOW → HELD → QUOTED → WON`; end states: `BAD_CONTACT`, `NOT_FIT`, `LOST`. Common names ("Appt Set", "Showed", "Closed Won", "No Show") map automatically; anything else lands **unmapped** and does not count until mapped — read the map with `get_domain → crm_stages` (unmapped = `stage: null, ignored: false`) and fix it with `set_domain_crm_stages(domain_id, entries: [{ raw_name, stage | ignored }])`, which also re-counts past leads. Stages only move forward (a later "Contacted" after "Booked" is kept in history but does not regress the lead; Won reopens a Lost deal). Conversation and beyond imply `qualified: true`; Bad contact / Not a fit imply `false`. A boolean-only post keeps working and never invents a stage.
 

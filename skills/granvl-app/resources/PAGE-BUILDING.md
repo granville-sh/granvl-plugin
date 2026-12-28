@@ -1057,6 +1057,35 @@ An advertorial is an article-style page that warms people up before the quiz or 
 
 ---
 
+## 8c. On-demand webinars
+
+People sign up, watch a recorded class right away, and book a call near the end. The sign up is the lead; the booking is what the funnel is judged by.
+
+**Fastest start:** `create_funnel_from_template({ template_slug: "webinar-booked-call" })`: the sign up page (three questions, then contact details), a watch page with the calendar for people who qualify, a watch page without it for the rest, and the page after a booking. A starting qualification rule is set.
+
+**Rules:**
+
+- **Say it is recorded.** Never a made-up start time, a countdown, a number of seats or a "live now" label on a recording.
+- **Ask the qualifying questions in the sign up form.** The rule is checked on the form that is submitted. A second form after the video would score everyone who signed up without those answers as not a fit, and their Lead would not be sent.
+- **Two watch pages, the same video on both.** Keep the calendar and any booking link off the `unqualified` one.
+- **Reminders come from the CRM.** granvl keeps no contact details, so it sends no emails or texts. The form fills the hidden `webinar_link` with the address of the person's own watch page: map it to a CRM field and put it in the reminder.
+- **`conversion_type` stays `LEAD`.** No `data-pages-convert` on the watch pages; set `embedded_widget` on the `watch` variant so bookings are counted.
+
+**Show the calendar at a moment of the video.** `data-gv-show-at` on any element keeps its contents back until the video gets there: a time (`"18:30"`, `"1:02:00"`) or a share (`"75%"`).
+
+```html
+<section data-gv-show-at="18:30">…heading, calendar embed, scripts…</section>
+```
+
+- It works with a video hosted on granvl (the dashboard's Videos screen, where the workspace has it). With any other player, or no video, the contents are on the page from the start.
+- They also appear when the video ends, does not load or may not play, and at once for someone who already got that far, so nobody is stuck without the calendar.
+- Not for a form: an element with a `<form>` in it is never kept back.
+- Links and buttons in it are tracked like any other. A script that works on something in it goes inside the element too.
+- Set it to when the class first offers the call, and tell people above it that a calendar opens there.
+- A hosted video of 10 minutes or more goes on where the person stopped, in the same browser.
+
+---
+
 ## 9. Variant metadata — extras
 
 ### Concrete example of the five required fields

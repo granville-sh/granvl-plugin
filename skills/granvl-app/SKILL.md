@@ -454,6 +454,9 @@ several client workspaces                  switch_workspace        (by id or nam
 quiz or video"                             next page, no data-pages-convert, no Lead event; the
                                            other version of the same page goes straight there
 
+"Webinar / free class funnel"            → create_funnel_from_template (webinar-booked-call) →
+                                           PAGE-BUILDING.md §8c
+
 "Sync/connect my ad account"             → explain Ads-page OAuth connection
 "Why is Meta/Google history missing?"      → get_ad_data_status → report reason + remedy
                                            # never agent-ETL or live-history fallback
@@ -763,7 +766,7 @@ quiz or video"                             next page, no data-pages-convert, no 
 
 ## Platform templates — instantiate, then ADAPT
 
-Granvl ships a published template gallery (`list_templates`): multi-page funnels with proven structure — e.g. **Card quiz** (`quiz-cards`), **Full-screen quiz** (`quiz-fullscreen`), **Ebook + quiz** (`ebook-quiz`), **Quiz + Booked call** (`quiz-booked-call`: people who qualify see the booking calendar right after the quiz, everyone else a thank-you page), **VSL + Booked call** (`vsl-booked-call`: a sales video and the questions on one page, then the same calendar and thank-you pages, and a page after the booking), **Advertorial + Quiz + Booked call** (`advertorial-quiz-call`: a warm-up article split-tested against sending the same traffic straight to the quiz). Each card carries `previewUrl` (a live example) and `previewImageUrl` (a screenshot) — surface those so the **user picks**; never choose a template for them. `list_templates` also returns `workspaceTemplates`: funnels this workspace saved as its own templates (`ws-…` slugs, `duplicate_funnel { save_as_template: true }`), visible to no one else. Offer those alongside granvl's when the user asks to start from a template; the contract below is the same (a saved template's forms also start on the fallback).
+Granvl ships a published template gallery (`list_templates`): multi-page funnels with proven structure — e.g. **Card quiz** (`quiz-cards`), **Full-screen quiz** (`quiz-fullscreen`), **Ebook + quiz** (`ebook-quiz`), **Quiz + Booked call** (`quiz-booked-call`: people who qualify see the booking calendar right after the quiz, everyone else a thank-you page), **VSL + Booked call** (`vsl-booked-call`: a sales video and the questions on one page, then the same calendar and thank-you pages, and a page after the booking), **Advertorial + Quiz + Booked call** (`advertorial-quiz-call`: a warm-up article split-tested against sending the same traffic straight to the quiz), **On-demand webinar + Booked call** (`webinar-booked-call`: sign up, watch the recorded class, book near the end). Each card carries `previewUrl` (a live example) and `previewImageUrl` (a screenshot) — surface those so the **user picks**; never choose a template for them. `list_templates` also returns `workspaceTemplates`: funnels this workspace saved as its own templates (`ws-…` slugs, `duplicate_funnel { save_as_template: true }`), visible to no one else. Offer those alongside granvl's when the user asks to start from a template; the contract below is the same (a saved template's forms also start on the fallback).
 
 The contract after `create_funnel_from_template`:
 

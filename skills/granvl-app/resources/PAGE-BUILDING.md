@@ -862,7 +862,7 @@ If `warnings` is empty, the funnel is live and you're done — tell the user the
 
 | Code                      | What to do                                                                                                                                                                                                                                                                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `no_conversion_path`      | LANDING page has no `<form>` AND no `data-pages-convert` element. Either add a form (with `_next={{THANK_YOU_URL}}`) or add `data-pages-convert` to the primary CTA, then `update_variant` + re-`publish_funnel`.                                                                                                            |
+| `no_conversion_path`      | LANDING page has no `<form>`, no `data-pages-convert` element and no link to a quiz or form page of the funnel. A warm-up page (§8b) needs a plain link to the next page and nothing else. Otherwise add a form (with `_next={{THANK_YOU_URL}}`), or `data-pages-convert` on the CTA that leaves the site, then `update_variant` + re-`publish_funnel`.                                                                                                            |
 | `form_no_destination`     | The funnel has a `<form>` but no form destination: submissions still fire the conversion, the lead-capture row and the sealed receipt (when the workspace has receipts on), but the contact details go to no CRM. Add one with `set_form_destination` (or the Integrations tab) before sending traffic. Not blocking.                              |
 | `conversion_type_missing` | The funnel converts (thank-you page arrivals, `data-pages-convert` or click-through outbound clicks, a custom embedded widget) but has no conversion type, so those conversions count in granvl and are **never sent to Meta, Google, TikTok or Microsoft**. Publish does not guess here: a click-out can be a checkout, a booking or a signup. Ask the user what a conversion is, then `update_funnel conversion_type` (`LEAD` lead or quiz form, `SCHEDULE` booking, `INITIATE_CHECKOUT` / `PURCHASE` checkout, `SIGN_UP` signup, `CONTACT`, `SUBSCRIBE`, `SUBMIT_APPLICATION`). Live pages switch within a few minutes, no re-publish needed. Raised on each variant that carries the conversion path. Not blocking. |
 | `booking_not_sent` | The page embeds a GoHighLevel, Calendly or Cal.com calendar, `embedded_widget` is not set on the variant, and the funnel's conversion type is not Schedule. Its bookings count in granvl but are **not sent to ad platforms**. Tell the user and ask whether the booking is the goal: if it is, `update_funnel conversion_type: SCHEDULE`. Setting `embedded_widget` instead sends each booking as the current type, a second conversion when the funnel also has a form. Not blocking. |
@@ -1030,6 +1030,24 @@ A lead ends one of three ways, and each gets its own page. `get_page_scaffold({ 
 - **Next-step rate** is the number to improve on a thank-you page: the share of its visitors who booked in an embedded calendar, tapped a phone number, clicked a link or downloaded a file. `get_funnel_stats` returns it per page in `thankYouPages[]` (`{ pageId, name, audience, visitors, nextSteps, nextStepRatePct, booked, call, link, download }`) and per thank-you variant as `nextStep`. One visitor can take several steps, so the four counts can add up to more than `nextSteps`; footer links are left out.
 - **Do not put `data-pages-convert` on these links.** The lead was already counted; the rate counts plain links on its own.
 - **Video.** The templates carry one hidden `data-video-slot` section, where a video goes. granvl does not host or measure video yet; leave it hidden unless the user has an embed to put in it.
+
+---
+
+## 8b. Warm-up pages (advertorials) in front of a quiz or a video
+
+An advertorial is an article-style page that warms people up before the quiz or the video. It has no form and is **never a conversion**: its number is the click-through to the next page, and how good the leads are that come from it.
+
+**Fastest start:** `create_funnel_from_template({ template_slug: "advertorial-quiz-call" })`. The first page has two versions at 50 / 50: the article, and the quiz itself for the people who go straight there. After them come the quiz page, the calendar page for qualified leads and the thank-you page for the rest.
+
+**Rules:**
+
+- **Link with a plain `<a href="/quiz">`** (the next page's slug). granvl counts the click-through and carries the UTMs and click ids along. No `data-pages-convert`, no pixel event of your own.
+- **No Lead event for the article.** granvl leaves the conversion event of a funnel without a form empty; do not fill it in. In a funnel with a quiz, `LEAD` is sent when the quiz is submitted, not on the click.
+- **Keep the "Advertisement" label** and the line at the end that says who wrote it. Write only what the client can stand behind: no made-up reporter, publication, quotes or results.
+- **Test it as two versions of the same `LANDING` page**, never as two funnels: the same URL, the same ads, one split. The version without the article is a copy of the quiz page. A change to the quiz goes into both copies.
+- **In front of a video:** make the video page a `FORM` page (a funnel has one `LANDING`), link the article to its slug, and use a copy of the video page as the other version.
+
+**Reading the test.** `get_funnel_stats` returns `firstPageSplit` for a first page with two or more versions: per version `visitors`, `clickThrus`, `leads`, `qualified`, `booked`, their rates and `bookedPer100Visitors`, each visitor counted for the version they saw first. `qualified` is null without a qualification rule or a marked lead, `clickThrus` is null for a version with its own form. When `mixed` is true the versions ask for different steps, so **never rank them by `clickThrus` or `conversions`**: compare `bookedPer100Visitors`, then the qualified and lead rates. granvl names no winner for a mixed first page by itself. The dashboard shows the same on the funnel's Analytics tab ("First page comparison").
 
 ---
 

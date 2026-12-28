@@ -978,6 +978,8 @@ When a funnel has a qualification rule, you can route qualified vs. unqualified 
 
 **Fastest start:** the `quiz-booked-call` template is this whole funnel (quiz, calendar page for qualified leads, thank-you page for everyone else) with a starting rule already set. `create_funnel_from_template`, then keep the quiz's field names and option values and the rule in step, paste the client's inline calendar embed into the qualified page, and set `embedded_widget` on that variant. Keep `conversion_type` on `LEAD` for any funnel with a form before the calendar: the submit is the Lead. On `SCHEDULE`, every submit reaches the ad platforms as a booking, and the real booking adds nothing.
 
+**With a sales video first:** the `vsl-booked-call` template. One `FORM` page (`/watch`) holds the video, its button and the same questions, then come the calendar page, the thank-you page for everyone else, and a page after the booking (`booked`). Put the user's video embed in the page's `data-video-slot`; the notes there show how. Keep the video outside every `data-step` section (a press on play would count as an answer) and leave the button visible from the start. Its rule, field names and calendar work as above.
+
 **Recipe:**
 
 ```
@@ -1045,7 +1047,11 @@ An advertorial is an article-style page that warms people up before the quiz or 
 - **No Lead event for the article.** granvl leaves the conversion event of a funnel without a form empty; do not fill it in. In a funnel with a quiz, `LEAD` is sent when the quiz is submitted, not on the click.
 - **Keep the "Advertisement" label** and the line at the end that says who wrote it. Write only what the client can stand behind: no made-up reporter, publication, quotes or results.
 - **Test it as two versions of the same `LANDING` page**, never as two funnels: the same URL, the same ads, one split. The version without the article is a copy of the quiz page. A change to the quiz goes into both copies.
-- **In front of a video:** make the video page a `FORM` page (a funnel has one `LANDING`), link the article to its slug, and use a copy of the video page as the other version.
+- **In front of a video:** start from `vsl-booked-call`. Its video page is a `FORM` page, so the funnel's one `LANDING` page is free for the article:
+  1. `create_page({ funnel_id, name: "Start (article or video)", slug: "start", type: "LANDING" })`.
+  2. Version A, weight 50: the article, `get_template_html({ slug: "advertorial-quiz-call" })` rewritten for the offer. Point every `/quiz` link at `/watch` and make the buttons say what comes next ("Watch the video").
+  3. Version B, weight 50: a copy of the `/watch` page. A change to the video page goes into both copies.
+  4. Send the ads to `/start`.
 
 **Reading the test.** `get_funnel_stats` returns `firstPageSplit` for a first page with two or more versions: per version `visitors`, `clickThrus`, `leads`, `qualified`, `booked`, their rates and `bookedPer100Visitors`, each visitor counted for the version they saw first. `qualified` is null without a qualification rule or a marked lead, `clickThrus` is null for a version with its own form. When `mixed` is true the versions ask for different steps, so **never rank them by `clickThrus` or `conversions`**: compare `bookedPer100Visitors`, then the qualified and lead rates. granvl names no winner for a mixed first page by itself. The dashboard shows the same on the funnel's Analytics tab ("First page comparison").
 

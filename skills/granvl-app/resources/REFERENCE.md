@@ -1441,7 +1441,7 @@ Raw events stay the single source of truth. Aggregations live in `SessionJourney
 </html>
 ```
 
-The click counts toward the page's next-step rate (PAGE-BUILDING §8). Keep it a plain link: `data-pages-convert` here would send the ad platforms a second conversion for the same lead.
+The click counts toward the page's next-step rate (PAGE-BUILDING §8). Keep it a plain link: `data-pages-convert` here would count the same lead as a second conversion.
 
 ### Quiz page
 

@@ -299,7 +299,7 @@ The injected `window.pagesTrack` is available for custom interactions (video-wat
 
 **When NOT to add it:**
 
-- Any link on a THANK_YOU page: the lead was already counted, and the click would send the ad platforms a second conversion. Plain links there count toward the next-step rate (§8)
+- Any link on a THANK_YOU page: the lead was already counted. The click adds a second conversion in granvl (not sent to the ad platforms again once the form's was). Plain links there count toward the next-step rate (§8)
 - Internal links between funnel pages (the serve route auto-attributes via `_cv`)
 - Form submit buttons (form-submit listener handles attribution)
 - Anchor links that scroll within the same page

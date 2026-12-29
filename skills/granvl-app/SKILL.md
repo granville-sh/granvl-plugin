@@ -1086,6 +1086,7 @@ For paid-ads strategy or general marketing unrelated to Granvl's product surface
 - TikTok Ads → [resources/TIKTOK-ADS.md](./resources/TIKTOK-ADS.md) **(required before any TikTok build)**
 - Shopify stores — pre-sell pages, store attribution, margin → [resources/SHOPIFY.md](./resources/SHOPIFY.md) **(required before any ecommerce work)**
 - Tool args, schema, serve runtime, error catalog → [resources/REFERENCE.md](./resources/REFERENCE.md)
+- Writing to granvl's own support team, only if `message_support` is in your tool list (it is not on for every workspace; nothing to refresh) → [resources/SUPPORT.md](./resources/SUPPORT.md)
 - A/B sizing, CRO patterns, diagnosis playbooks → [resources/OPTIMIZATION.md](./resources/OPTIMIZATION.md)
 - Ad creatives (concept cards, hooks, the image check, sizes, video scripts, UGC kits, finishing a UGC video locally) → [resources/CREATIVE.md](./resources/CREATIVE.md) **(required before any set of creatives)**
 - Golden-path scripts → [resources/EXAMPLES.md](./resources/EXAMPLES.md)

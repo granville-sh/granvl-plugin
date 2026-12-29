@@ -991,7 +991,7 @@ When a funnel has a qualification rule, you can route qualified vs. unqualified 
 
 **Fastest start:** the `quiz-booked-call` template is this whole funnel (quiz, calendar page for qualified leads, thank-you page for everyone else, page after a booking) with a starting rule already set. `create_funnel_from_template`, then keep the quiz's field names and option values and the rule in step, paste the client's inline calendar embed into the qualified page, and set `embedded_widget` on that variant. Keep `conversion_type` on `LEAD` for any funnel with a form before the calendar: the submit is the Lead. On `SCHEDULE`, every submit reaches the ad platforms as a booking, and the real booking adds nothing.
 
-**With a sales video first:** the `vsl-booked-call` template. One `FORM` page (`/watch`) holds the video, its button and the same questions, then come the calendar page, the thank-you page for everyone else, and a page after the booking (`booked`). Put the user's video embed in the page's `data-video-slot`; the notes there show how. Keep the video outside every `data-step` section (a press on play would count as an answer) and leave the button visible from the start. Its rule, field names and calendar work as above.
+**With a sales video first:** the `vsl-booked-call` template. One `FORM` page (`/watch`) holds the video, its button and the same questions, then come the calendar page, the thank-you page for everyone else, and a page after the booking (`booked`). Host the user's video on granvl and `add_to_page` it (section 8d), or put their embed in the page's `data-video-slot`; the notes there show how. Keep the video outside every `data-step` section (a press on play would count as an answer) and leave the button visible from the start. Its rule, field names and calendar work as above.
 
 **Recipe:**
 
@@ -1046,7 +1046,7 @@ A lead ends one of three ways, and each gets its own page. `get_page_scaffold({ 
 - **Every thank-you page needs a next step.** A calendar, a `tel:` link, a link or a file. `create_variant` / `update_variant` warn when it has none.
 - **Next-step rate** is the number to improve on a thank-you page: the share of its visitors who booked in an embedded calendar, tapped a phone number, clicked a link or downloaded a file. `get_funnel_stats` returns it per page in `thankYouPages[]` (`{ pageId, name, audience, visitors, nextSteps, nextStepRatePct, booked, call, link, download }`) and per thank-you variant as `nextStep`. One visitor can take several steps, so the four counts can add up to more than `nextSteps`; footer links are left out.
 - **Do not put `data-pages-convert` on these links.** The lead was already counted; the rate counts plain links on its own.
-- **Video.** The templates carry one hidden `data-video-slot` section, where a video goes. granvl does not host or measure video yet; leave it hidden unless the user has an embed to put in it.
+- **Video.** The templates carry one hidden `data-video-slot` section, where a video goes. `add_to_page` fills it with a video hosted on granvl (section 8d), or put the user's embed in it; without a video leave it hidden.
 
 ---
 
@@ -1083,7 +1083,7 @@ People sign up, watch a recorded class right away, and book a call near the end.
 - **Say it is recorded.** Never a made-up start time, a countdown, a number of seats or a "live now" label on a recording.
 - **Ask what qualifies people in the sign up form.** Changed the dropdown? Update the rule with `set_qualification_rule`. The rule is checked on the form that is submitted. A second form after the video would score everyone who signed up without those answers as not a fit, and their Lead would not be sent.
 - **Two watch pages, the same video on both.** Keep the calendar and any booking link off the `unqualified` one.
-- **The sign up page's video is a short invite, not the class.** Without one, delete its `data-video-slot` section before publishing, or visitors see the placeholder text.
+- **The sign up page's video is a short invite, not the class.** Without one, delete its `data-video-slot` section before publishing, or visitors see the placeholder text. Hosted on granvl, keep its `button_at` at null on this page: the form's button is the page's button, and it would wait with the video.
 - **Reminders come from the CRM.** granvl keeps no contact details, so it sends no emails or texts. The form fills the hidden `webinar_link` with the address of the person's own watch page: map it to a CRM field and put it in the reminder.
 - **`conversion_type` stays `LEAD`.** No `data-pages-convert` on the watch pages; set `embedded_widget` on the `watch` variant so bookings are counted.
 - **A booking page of its own** instead of the calendar under the video, when the user asks for one: `create_page({ funnel_id, name: "Book a call", slug: "book", type: "FORM" })`, then `create_variant` on it with the HTML from `get_template_html({ slug: "quiz-booked-call", page_slug: "book" })`, the calendar and `embedded_widget` on that page, and on `watch` a plain `<a class="btn" href="/book">Pick a time</a>` where the calendar was. Keep `type: "FORM"`: a second `qualified` thank-you page could take the sign ups away from the video.
@@ -1094,12 +1094,33 @@ People sign up, watch a recorded class right away, and book a call near the end.
 <section data-gv-show-at="18:30">…heading, calendar embed, scripts…</section>
 ```
 
-- It works with a video hosted on granvl (the dashboard's Videos screen, where the workspace has it). With any other player, or no video, the contents are on the page from the start.
+- It works with a video hosted on granvl (section 8d). With any other player, or no video, the contents are on the page from the start.
 - They also appear when the video ends, does not load or may not play, and at once for someone who already got that far, so nobody is stuck without the calendar.
 - Not for a form: an element with a `<form>` in it is never kept back.
 - Links and buttons in it are tracked like any other. A script that works on something in it goes inside the element too.
 - Set it to when the class first offers the call, and tell people above it that a calendar opens there.
 - A hosted video of 10 minutes or more goes on where the person stopped, in the same browser.
+
+---
+
+## 8d. Video hosted on granvl
+
+`manage_hosted_video` hosts a user's own video for a page, plays it in granvl's player and measures it: who watched how far, what they did next, and what each lead watched. Prefer it to an embed when the user has the file. It is not for ad videos (`upload_ad_creative`) or for making a video (`setup_video`).
+
+**Recipe:**
+
+1. `upload` with `filename` + `size_bytes`, then one PUT of the file to the `upload_url`. Or `file_url`, a public link straight to the file, or `creative_id`, a video in the workspace's library. You can't send files? Ask the user to upload it on the dashboard's **Videos** screen.
+2. `get` until `status` is `ready`. Captions are written by themselves from the sound; so are chapters, where the workspace accepted the AI terms. Check both: names of people and products are what goes wrong.
+3. `add_to_page` with the `page_id`. It fills the template's video slot. **Never write the player's HTML yourself**, and tell the user it goes live at once on a published page.
+
+**Good to know:**
+
+- **The page's button at a moment of the video:** `player.button_at` (seconds). Viewers then get no timeline and no chapters. `get` says per page which button waits.
+- **Buttons, links and forms inside the video:** `prompts`. A form there goes to the funnel's own destinations and counts as its lead.
+- **Two videos against each other:** `add_to_page` with `variant_ids`, one video per version.
+- **Reading it:** `get_workspace_stats` with `videos: true` (all videos) or `video_ids` (full reports, up to 5); `list_session_journeys` says what each visit watched. The lead's `video_watched_percent` also goes to the form's destinations (map it where the destination has a field map) and can be used in the qualification rule.
+- **Limits, for the whole account (an agency and its clients together):** 5 videos, 4 hours in all, 14,000 watched minutes a month; on a trial 3 videos and 3,000 minutes. Starter and Agency plans, not the Website plan. Past the minutes the video leaves the page until the 1st of the next month and the page keeps working. There is nothing to pay for more: a refusal says which limit it was, so relay it.
+- **"Video hosting is not on for this workspace":** use an embed instead.
 
 ---
 

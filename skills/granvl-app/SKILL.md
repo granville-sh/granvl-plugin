@@ -90,6 +90,7 @@ If you got this skill through the granvl plugin, it updates with the plugin — 
 
 Tools last changed: **2026-12-29**. Recently added (always listed):
 
+- `manage_hosted_video` (2026-12-29): host the user's own video for a page, with granvl's player and watch figures (PAGE-BUILDING.md section 8d). Not for ad videos
 - `message_support`, `get_support_messages` (2026-12-29)
 - `cleanup_test_data` (2026-12-10; a staff helper before, listed for every workspace now)
 - `update_domain_legal` (2026-11-18)
@@ -454,6 +455,10 @@ several client workspaces                  switch_workspace        (by id or nam
 "Advertorial / warm-up page before my    → PAGE-BUILDING.md §8b: LANDING page, plain link to the
 quiz or video"                             next page, no data-pages-convert, no Lead event; the
                                            other version of the same page goes straight there
+
+"Put my video on the page" / "host my    → manage_hosted_video (upload → get until ready →
+VSL" / "who watched my video"              add_to_page); figures: get_workspace_stats { videos: true }.
+                                           PAGE-BUILDING.md §8d. Ad videos are setup_video
 
 "Webinar / free class funnel"            → create_funnel_from_template (webinar-booked-call) →
                                            PAGE-BUILDING.md §8c

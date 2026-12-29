@@ -1074,12 +1074,12 @@ An advertorial is an article-style page that warms people up before the quiz or 
 
 People sign up, watch a recorded class right away, and book a call near the end. The sign up is the lead; the booking is what the funnel is judged by.
 
-**Fastest start:** `create_funnel_from_template({ template_slug: "webinar-booked-call" })`: the sign up page (a place for a short invite video above the headline, three questions, then contact details), a watch page with the calendar for people who qualify, a watch page without it for the rest, and the page after a booking. A starting qualification rule is set.
+**Fastest start:** `create_funnel_from_template({ template_slug: "webinar-booked-call" })`: the sign up page (a place for a short invite video above the headline, and one form: name, a budget dropdown, email, phone), a watch page with the calendar for people who qualify, a watch page without it for the rest, and the page after a booking. A starting qualification rule on the dropdown is set.
 
 **Rules:**
 
 - **Say it is recorded.** Never a made-up start time, a countdown, a number of seats or a "live now" label on a recording.
-- **Ask the qualifying questions in the sign up form.** The rule is checked on the form that is submitted. A second form after the video would score everyone who signed up without those answers as not a fit, and their Lead would not be sent.
+- **Ask what qualifies people in the sign up form.** Changed the dropdown? Update the rule with `set_qualification_rule`. The rule is checked on the form that is submitted. A second form after the video would score everyone who signed up without those answers as not a fit, and their Lead would not be sent.
 - **Two watch pages, the same video on both.** Keep the calendar and any booking link off the `unqualified` one.
 - **The sign up page's video is a short invite, not the class.** Without one, delete its `data-video-slot` section before publishing, or visitors see the placeholder text.
 - **Reminders come from the CRM.** granvl keeps no contact details, so it sends no emails or texts. The form fills the hidden `webinar_link` with the address of the person's own watch page: map it to a CRM field and put it in the reminder.

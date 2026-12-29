@@ -989,7 +989,7 @@ Every acknowledged edit (and every soft-warn edit that proceeds) is recorded in 
 
 When a funnel has a qualification rule, you can route qualified vs. unqualified leads to different thank-you pages — qualified gets the high-intent CTA ("book your call now"), unqualified gets a softer touchpoint (downsell, nurture content, polite "we'll follow up"). This protects high-value calendar links from low-intent leads and lets you tailor the post-submit experience to the lead's actual value.
 
-**Fastest start:** the `quiz-booked-call` template is this whole funnel (quiz, calendar page for qualified leads, thank-you page for everyone else) with a starting rule already set. `create_funnel_from_template`, then keep the quiz's field names and option values and the rule in step, paste the client's inline calendar embed into the qualified page, and set `embedded_widget` on that variant. Keep `conversion_type` on `LEAD` for any funnel with a form before the calendar: the submit is the Lead. On `SCHEDULE`, every submit reaches the ad platforms as a booking, and the real booking adds nothing.
+**Fastest start:** the `quiz-booked-call` template is this whole funnel (quiz, calendar page for qualified leads, thank-you page for everyone else, page after a booking) with a starting rule already set. `create_funnel_from_template`, then keep the quiz's field names and option values and the rule in step, paste the client's inline calendar embed into the qualified page, and set `embedded_widget` on that variant. Keep `conversion_type` on `LEAD` for any funnel with a form before the calendar: the submit is the Lead. On `SCHEDULE`, every submit reaches the ad platforms as a booking, and the real booking adds nothing.
 
 **With a sales video first:** the `vsl-booked-call` template. One `FORM` page (`/watch`) holds the video, its button and the same questions, then come the calendar page, the thank-you page for everyone else, and a page after the booking (`booked`). Put the user's video embed in the page's `data-video-slot`; the notes there show how. Keep the video outside every `data-step` section (a press on play would count as an answer) and leave the button visible from the start. Its rule, field names and calendar work as above.
 
@@ -1036,11 +1036,13 @@ A lead ends one of three ways, and each gets its own page. `get_page_scaffold({ 
 
 | `thank_you_kind`       | `qualification_audience` | The page's one job                                                                    |
 | ---------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
-| `booked`               | `booked`                 | Get them to show up: what to expect, what to have ready, how to change the time       |
+| `booked`               | `booked`                 | Get them to show up: a short video, the invite to accept, answers before the call     |
 | `qualified_not_booked` | `qualified`              | Get the call booked: calendar first, a phone number as the second way                 |
 | `not_a_fit`            | `unqualified`            | Close politely: a guide or a referral. Never the calendar                             |
 
 - **Booked page.** When a visitor books in an embedded calendar (`embedded_widget`) on another page of the funnel, granvl counts the booking and moves them to the page tagged `booked` about 1.5 seconds later. Nothing to wire, no rule needed, and a form submit never lands there. No booked page, or no variant in rotation on it: they stay on the calendar's own confirmation. Do not also set a redirect in the calendar's settings.
+- **A finished booked page:** `get_template_html({ slug: "quiz-booked-call", page_slug: "booked" })`, the page every booked call template uses. Top to bottom: a video ("Watch this before your call"), the time with an Add to my calendar button, the invite to accept, six short answers, real customer reviews. Every video spot takes a plain link (YouTube, Vimeo, Wistia, Loom or an `.mp4`) and plays on the page. For a spot without a video follow the notes in the HTML, so no "goes here" text is left on a live page.
+- **The booked time** shows only when the calendar tells the page. Cal.com does, and the templates' calendar pages pass it on inside the visitor's browser. Calendly and GoHighLevel do not: the page then points at the invite and hides the calendar button. Never guess a time.
 - **Every thank-you page needs a next step.** A calendar, a `tel:` link, a link or a file. `create_variant` / `update_variant` warn when it has none.
 - **Next-step rate** is the number to improve on a thank-you page: the share of its visitors who booked in an embedded calendar, tapped a phone number, clicked a link or downloaded a file. `get_funnel_stats` returns it per page in `thankYouPages[]` (`{ pageId, name, audience, visitors, nextSteps, nextStepRatePct, booked, call, link, download }`) and per thank-you variant as `nextStep`. One visitor can take several steps, so the four counts can add up to more than `nextSteps`; footer links are left out.
 - **Do not put `data-pages-convert` on these links.** The lead was already counted; the rate counts plain links on its own.
@@ -1052,7 +1054,7 @@ A lead ends one of three ways, and each gets its own page. `get_page_scaffold({ 
 
 An advertorial is an article-style page that warms people up before the quiz or the video. It has no form and is **never a conversion**: its number is the click-through to the next page, and how good the leads are that come from it.
 
-**Fastest start:** `create_funnel_from_template({ template_slug: "advertorial-quiz-call" })`. The first page has two versions at 50 / 50: the article, and the quiz itself for the people who go straight there. After them come the quiz page, the calendar page for qualified leads and the thank-you page for the rest.
+**Fastest start:** `create_funnel_from_template({ template_slug: "advertorial-quiz-call" })`. The first page has two versions at 50 / 50: the article, and the quiz itself for the people who go straight there. After them come the quiz page, the calendar page for qualified leads, the thank-you page for the rest and the page after a booking.
 
 **Rules:**
 
@@ -1084,6 +1086,7 @@ People sign up, watch a recorded class right away, and book a call near the end.
 - **The sign up page's video is a short invite, not the class.** Without one, delete its `data-video-slot` section before publishing, or visitors see the placeholder text.
 - **Reminders come from the CRM.** granvl keeps no contact details, so it sends no emails or texts. The form fills the hidden `webinar_link` with the address of the person's own watch page: map it to a CRM field and put it in the reminder.
 - **`conversion_type` stays `LEAD`.** No `data-pages-convert` on the watch pages; set `embedded_widget` on the `watch` variant so bookings are counted.
+- **A booking page of its own** instead of the calendar under the video, when the user asks for one: `create_page({ funnel_id, name: "Book a call", slug: "book", type: "FORM" })`, then `create_variant` on it with the HTML from `get_template_html({ slug: "quiz-booked-call", page_slug: "book" })`, the calendar and `embedded_widget` on that page, and on `watch` a plain `<a class="btn" href="/book">Pick a time</a>` where the calendar was. Keep `type: "FORM"`: a second `qualified` thank-you page could take the sign ups away from the video.
 
 **Show the calendar at a moment of the video.** `data-gv-show-at` on any element keeps its contents back until the video gets there: a time (`"18:30"`, `"1:02:00"`) or a share (`"75%"`).
 

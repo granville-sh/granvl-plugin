@@ -236,11 +236,11 @@ Checks the ownership TXT, where the domain points (root: every A ours, no AAAA; 
 
 Returns `records`, the same list as `create_domain`. Pair with `verify_domain` after the user has set them.
 
-#### `update_domain_tracking` `{ domain_id, meta_pixel_id?, ga4_measurement_id?, google_ads_conversion_id?, google_ads_conversion_label?, google_tag_id?, google_ads_tracking_mode?, attribution_consent_mode?, trusted_form_default?, lead_stages_to_meta?, tiktok_pixel_id?, google_tag_manager_id?, microsoft_ads_uet_tag_id?, sms_sender_name? }`
+#### `update_domain_tracking` `{ domain_id, meta_pixel_id?, ga4_measurement_id?, google_ads_conversion_id?, google_ads_conversion_label?, google_tag_id?, google_ads_tracking_mode?, attribution_consent_mode?, trusted_form_default?, lead_stages_to_meta?, lead_stages_custom_events?, tiktok_pixel_id?, google_tag_manager_id?, microsoft_ads_uet_tag_id?, sms_sender_name? }`
 
-`trusted_form_default: true` turns TrustedForm on for EVERY funnel served on the domain (effective = the funnel's `trusted_form_enabled` OR this); use it on lead-selling / TCPA-sensitive domains so no page ships without a cert URL. Read it back with `get_domain → trusted_form_default`. Changing it re-bakes the domain's funnels.
+`trusted_form_default: true` turns TrustedForm on for EVERY funnel served on the domain (effective = the funnel's `trusted_form_enabled` OR this); use it on lead-selling / TCPA-sensitive domains. Read it back with `get_domain → trusted_form_default`. Changing it re-bakes the domain's funnels.
 
-`lead_stages_to_meta`: send stages after the form (contacted to won) to the domain's Meta pixel. Send it alone with `domain_id`. `true` is **two-step**: show the returned `summary`, and send `confirmation_token` only after the user says yes. `false` is one call. Read back with `get_domain`.
+`lead_stages_to_meta`: send qualified, booked and won to the domain's Meta pixel as standard events. `lead_stages_custom_events` (only if the user asks): contacted, held and quoted too, as custom events Meta may block. Send these alone with `domain_id`. `true` is **two-step**: show the `summary`, send `confirmation_token` only after the user's yes. `false` is one call.
 
 Per-domain ad-platform tracking IDs. Server-side (CAPI / Events API) AND client-side (pixel) are configured together. Provide `null` to clear any field. **Secrets are dashboard-only:** the Meta CAPI access token, GA4 API secret and TikTok Events API token are entered by the user in granvl → Settings → Tracking; the tool rejects them as arguments, and its `configured` summary reports whether each is set.
 

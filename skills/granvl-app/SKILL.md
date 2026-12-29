@@ -740,6 +740,9 @@ quiz or video"                             next page, no data-pages-convert, no 
                                                                   real-number / real-mailbox checks,
                                                                   inline error, no texted code)
 
+"Add a cookie banner / GDPR consent"     → update_funnel         (cookie_banner: { mode }; off by
+                                                                  default, only when the user asks)
+
 "Prove consent / TCPA cert on leads"     → update_funnel         (trusted_form_enabled: TrustedForm
                                                                   snippet + xxTrustedFormCertUrl
                                                                   field on every lead)

@@ -263,6 +263,19 @@ The native `required` attribute triggers the browser's default tooltip ("Please 
 
 If the funnel has a `qualificationRule` and the submission omits a field the rule references, the fallback endpoint logs a compliance warning in the workspace audit log with the field name (never the value — zero-PII). The submission still goes through (we don't want to break customer flows on edge cases), but the audit row tells the operator the variant has a required-field bug to fix.
 
+## 1c. Cookie banner
+
+Never hand-build one in the page HTML: `update_funnel` with `cookie_banner: { mode?, position?, policy_url?, text?, notice_text? }`. **Off by default**; change it only when the user asks. Only the keys you pass change, live pages switch within minutes, and `get_funnel` returns the current setting. Tell the user what a mode does before you pick it; it is their choice and not legal advice.
+
+| `mode` | EU / EEA, UK, Switzerland, Quebec | Everyone else |
+| --- | --- | --- |
+| `off` (default) | nothing | nothing |
+| `by_location` | asked first; no answer = no ad tracking | a notice with an opt-out; tracking runs until they use it (health offers are asked first) |
+| `ask_everyone` | asked first | asked first |
+| `ask_regions_only` | asked first | nothing |
+
+The lead always reaches the form destinations, whatever the visitor answers.
+
 ## 2. Conversion tracking — automated by the serve route
 
 You do **not** need to fire conversions manually for funnel progressions. The serve route + inlined client-side script handle them automatically.

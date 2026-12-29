@@ -320,18 +320,18 @@ Every workspace the signed-in user belongs to (`id`, `name`, `slug`, `role`) plu
 
 #### `create_workspace` `{ name, business_type?, website_url?, allow_additional? }`
 
-Onboarding from the agent: creates a workspace owned by the signed-in user — the dashboard's own transaction (OWNER seat, default brand, first-workspace credits) — and makes it the **active workspace for this connection**, so the next call is scoped to it. Call it when a tool answers `No workspace yet. Call create_workspace …` (that exact text is the error every workspace-scoped tool returns while the connection has none).
+Onboarding from the agent: creates a workspace owned by the signed-in user in the dashboard's transaction (OWNER seat, default brand, first-workspace credits) — and makes it the **active workspace for this connection**, so the next call is scoped to it. Call it when a tool answers `No workspace yet. Call create_workspace …` (that exact text is the error every workspace-scoped tool returns while the connection has none).
 
 - `name` — 2–60 characters, usually the business or brand name.
 - `business_type` — `agency` | `business` | `solo`, optional; recorded for the account, not stored in granvl.md.
 - `website_url` — optional (`acme.com` or a full URL); normalized and echoed back for the intake. **No brand kit is extracted** from it.
-- `allow_additional` — default `false`: if the connection already has a workspace it is returned (`created: false`) and nothing is created or counted. `true` creates another (an agency's next client) and switches to it.
+- `allow_additional` — default `false`: an existing workspace is returned (`created: false`) and nothing is created or counted. `true` creates another (an agency's next client) and switches to it; refused on Starter (one workspace).
 
 Returns `{ workspace_id, name, created, active: true, website_url?, next }`; `next` says what to do: the intake → `update_workspace_context`, then the first page (SKILL.md "Brand-new workspace"). Refused on API-key connections (a key is bound to one workspace) and for accounts pending approval. At most 5 new workspaces per user per day, shared with the dashboard.
 
 #### `switch_workspace` `{ workspace }`
 
-Make another workspace active for this connection — `workspace` is the id or exact name (case-insensitive) from `list_workspaces`. Membership is verified; the switch takes effect on the **next** call and moves the user's dashboard too, so say which workspace you switched to. Refused on API-key connections (a key is bound to one workspace). Agency pattern: `list_workspaces` → `switch_workspace` → work → switch back when the user asks about another client.
+Make another workspace active for this connection: `workspace` is its id or exact name (case-insensitive) from `list_workspaces`. Membership is verified; the switch takes effect on the **next** call and moves the user's dashboard too, so say which workspace you switched to. Refused on API-key connections (a key is bound to one workspace). Agency pattern: `list_workspaces` → `switch_workspace` → work → switch back when the user asks about another client.
 
 #### `list_team_members` `{}`
 

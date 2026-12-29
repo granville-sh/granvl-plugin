@@ -159,7 +159,7 @@ Brand specifics — colors, fonts, logo, voice — live in the **brand kit**, pe
 
 If any tool answers **"No workspace yet"** — the user's first contact with granvl is you, so `get_workspace_context`, `list_funnels` and `list_workspaces` come back empty with that `next` — ask one line: _"What's the business called, and its website if it has one?"_ Then call `create_workspace({ name, website_url?, business_type? })` (`business_type`: `agency` | `business` | `solo`, when they've said). It becomes the active workspace for this connection, so go straight on to the intake below and the first page. Never send them to the dashboard to make one.
 
-- Call it only on that answer. With a workspace already active it returns that one (`created: false`) and creates nothing; `allow_additional: true` is for an agency adding a client.
+- Call it only on that answer. With a workspace already active it returns that one (`created: false`) and creates nothing; `allow_additional: true` is for an agency adding a client. The Starter plan has one workspace, so it is refused there: put a second business in the same workspace as its own domain and brand.
 - It does not extract a brand kit from the website: use the site in the intake (name, voice, look) and fill the brand kit once there's a domain.
 - Refused on API-key connections (a key is bound to one workspace).
 

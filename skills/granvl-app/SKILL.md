@@ -88,8 +88,9 @@ If you got this skill through the granvl plugin, it updates with the plugin — 
 
 <!-- Maintainers: every PR that adds, renames or removes an MCP tool updates the date and the list below (public tools only: a tool listed only once ads or a store are connected would read as stale), then runs `pnpm build:plugin`. get_skill's `version` is a hash of these files, so the edit is the version bump. -->
 
-Tools last changed: **2026-12-10**. Recently added (always listed):
+Tools last changed: **2026-12-29**. Recently added (always listed):
 
+- `message_support`, `get_support_messages` (2026-12-29)
 - `cleanup_test_data` (2026-12-10; a staff helper before, listed for every workspace now)
 - `update_domain_legal` (2026-11-18)
 - `create_workspace` (2026-11-02)
@@ -668,6 +669,10 @@ quiz or video"                             next page, no data-pages-convert, no 
                                                                   business_legal_name; "/privacy-policy"
                                                                   on the domain is fine)
 
+"This looks broken" / "ask granvl"       → message_support      (granvl's own support team; only when the
+                                                                  user agrees; see resources/SUPPORT.md)
+"Did support answer?"                    → get_support_messages (check once, never in a loop)
+
 "Why's conversion dropping?"             → get_funnel_stats     (per-variant numbers)
                                            get_variant_history   (did conv rate move around an
                                                                   edit? series + edit markers)
@@ -1086,7 +1091,7 @@ For paid-ads strategy or general marketing unrelated to Granvl's product surface
 - TikTok Ads → [resources/TIKTOK-ADS.md](./resources/TIKTOK-ADS.md) **(required before any TikTok build)**
 - Shopify stores — pre-sell pages, store attribution, margin → [resources/SHOPIFY.md](./resources/SHOPIFY.md) **(required before any ecommerce work)**
 - Tool args, schema, serve runtime, error catalog → [resources/REFERENCE.md](./resources/REFERENCE.md)
-- Writing to granvl's own support team, only if `message_support` is in your tool list (it is not on for every workspace; nothing to refresh) → [resources/SUPPORT.md](./resources/SUPPORT.md)
+- Writing to granvl's own support team, and reading what it answered → [resources/SUPPORT.md](./resources/SUPPORT.md)
 - A/B sizing, CRO patterns, diagnosis playbooks → [resources/OPTIMIZATION.md](./resources/OPTIMIZATION.md)
 - Ad creatives (concept cards, hooks, the image check, sizes, video scripts, UGC kits, finishing a UGC video locally) → [resources/CREATIVE.md](./resources/CREATIVE.md) **(required before any set of creatives)**
 - Golden-path scripts → [resources/EXAMPLES.md](./resources/EXAMPLES.md)

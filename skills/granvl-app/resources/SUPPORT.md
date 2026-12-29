@@ -1,6 +1,6 @@
 # Writing to granvl support
 
-Two tools reach granvl's own support team for the user. They are on for some workspaces only: if `message_support` is not in your tool list, there is nothing to refresh, and the user can use the chat in the granvl dashboard or write to support@granvl.com.
+Two tools reach granvl's own support team for the user. If `message_support` is not in your tool list, the connector loaded an older list: ask for the refresh once (SKILL.md, "Tool list freshness"). Meanwhile the user can use the chat in the granvl dashboard or write to support@granvl.com.
 
 ## `message_support` `{ message, conversation_id? }`
 

@@ -80,6 +80,7 @@ If you got this skill through the granvl plugin, it updates with the plugin — 
 - Optionally, at the start of a session, call `get_skill` with `since_version` set to the version you last saw. `upToDate: true` → you're current, carry on. By default the response is SKILL.md plus a file index; fetch a resource with `get_skill({ file: 'resources/PAGE-BUILDING.md' })` when a task needs it, or `include: 'all'` to install every file.
 - Otherwise the response carries `version` and `files[]` (each `{ path, content }`). You can read the files straight from the response. If your client keeps a local copy, `installPaths` names the directory for your client (`claude`, `codex`, `other`); writing there is optional and never required to use granvl.
 - It's read-only — `get_skill` never edits the server's skill.
+- `whatsNew` in `get_skill` and `get_workspace_context` lists what granvl added lately, with the tool or page to use. Use what fits the task. Tell the user about one only when it helps with what they are doing, once.
 - **The skill names a tool your tool list doesn't have?** Most likely your client loaded granvl's tool list before that tool shipped or before an ad account was connected; `toolsVersion` in every `get_skill` answer names the live set. Follow the steps at the top of this file (first: refresh the tool list and start a new chat), then keep working with the tools you have: say it once per conversation, never retry or loop on it.
 
 ---
@@ -762,7 +763,11 @@ VSL" / "who watched my video"              add_to_page); figures: get_workspace_
 
 "Set up qualified-lead tracking"         → set_qualification_rule (rule JSON)
                                            get_qualify_webhook_url (URL for the user's CRM)
-"Mark this lead qualified"               → mark_lead_qualified
+"Mark this lead qualified / booked /     → mark_lead_qualified { stage } or { qualified }
+won / lost"                                (one lead at a time)
+"My client sent back a list of which     → the user uploads it on the Leads page (/dashboard/leads);
+leads booked or bought"                    no tool reads a file. See "Lead qualification"
+"Tell Meta which leads booked / closed"  → update_domain_tracking { lead_stages_to_meta }
 
 "Count calls / phone taps as conversions" → update_funnel        (phone_tap_converts: a tel: tap
                                                                   fires the funnel's conversion)
@@ -978,8 +983,11 @@ A `CONVERSION + action=form_submit` says the visitor submitted; a `LeadQualifica
 
 - **Rule-based** (synchronous): `set_qualification_rule(funnel_id, rule)` — a JSON rule evaluated against form data **in memory at submit time**; the result is recorded, then the field values are discarded (zero-PII by design). For external-CRM forms the rule runs client-side in the visitor's browser — values never leave the device. Rule shape: `{ type: 'all'|'any', conditions?: [{ field, op, value }], children?: [Group] }`, nested up to 5 levels; full shape + operators in [resources/REFERENCE.md](./resources/REFERENCE.md). Note: the dashboard builder only edits flat rules; nested ones render read-only there.
 - **Webhook-back** (asynchronous): every submission carries `granville_lead_id` (plus `granville_variant_id` / `granville_funnel_id`, so the CRM knows which variant produced the lead); the user's CRM/Zapier POSTs `{ lead_id, stage, qualified?, value? }` to the workspace's qualify URL on every pipeline move — `stage` is the CRM's own stage name, mapped per domain to Contacted → Conversation → Booked → No show → Held → Quoted → Won / Bad contact / Not a fit / Lost (`get_domain → crm_stages`, `set_domain_crm_stages` for names that came in unmapped). `get_qualify_webhook_url()` returns the URL, the GoHighLevel setup steps (`gohighlevel.steps`: its standard Webhook action is read as sent) and what became of the last post (`last_update`). Leads match by lead ID only, never by email or phone.
-- **Manual flips**: `mark_lead_qualified(session_id, funnel_id, qualified, value?, reason?)` — use sparingly.
+- **By hand, one lead**: `mark_lead_qualified(session_id, funnel_id, stage?, qualified?, value?, reason?)`. `stage` says what became of the lead (`BOOKED`, `HELD`, `QUOTED`, `WON`, `LOST`, `NOT_FIT`, `BAD_CONTACT`, …). Use it for a lead the user names, not for a list.
+- **By hand, many leads**: the user does it on the **Leads page** (`/dashboard/leads`). It lists every lead of the last 180 days with filters for domain, outcome and date; they set an outcome there or upload the client's spreadsheet (.xlsx or .csv, up to 2,000 leads), matched by **Lead/Granvl ID** (the `granville_lead_id` the CRM got), never by email or phone. Suggest it when a client sends a report instead of connecting a CRM.
 - **Phone calls** (asynchronous, from the user's call platform): see "Phone calls" below.
+
+**Outcomes to Meta.** Where a domain has the switch on, granvl sends its qualified, booked and won leads to the Meta pixel, so ad sets can optimize for better leads. `get_domain` → `lead_stages_to_meta` shows the switch; not every workspace has it yet, and then there is nothing to offer. Turning it on: `update_domain_tracking({ domain_id, lead_stages_to_meta: true })`, with the user's yes. Once it is on, an outcome you set with `mark_lead_qualified` can go to Meta too and can't be taken back, so ask the user before you set one.
 
 **Declare form schemas with `set_funnel_form_fields`** whenever you build or change a form — the rule UI then offers real dropdowns instead of field names guessed from your HTML.
 

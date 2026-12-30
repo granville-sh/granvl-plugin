@@ -691,9 +691,9 @@ Operators: `equals`, `not_equals`, `contains`, `gte`, `lte`, `gt`, `lt`, `is_tru
 
 Returns the rule + two count blocks: `counts` (LeadQualification ledger rows — server-side `/api/form-submit` path and deal-close webhooks) and `conversionCounts` (CONVERSION events by `conversionQuality` — where client-side rule eval on external-destination forms records its verdict). To verify a gate is live on an external-CRM funnel, read `conversionCounts`; the ledger stays 0 there by design.
 
-#### `mark_lead_qualified` `{ session_id, funnel_id, qualified, value?, reason? }`
+#### `mark_lead_qualified` `{ session_id, funnel_id, stage?, qualified?, value?, reason? }`
 
-Manual override (`source: MANUAL`). Webhook updates beat manual; manual beats rule.
+Send `stage`, `qualified` or both. Webhook beats it; it beats the rule.
 
 #### `get_qualify_webhook_url` `{ domain_id? }`
 

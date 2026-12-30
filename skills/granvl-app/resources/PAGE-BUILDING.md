@@ -1117,6 +1117,7 @@ People sign up, watch a recorded class right away, and book a call near the end.
 
 - **The page's button at a moment of the video:** `player.button_at` (seconds). Viewers then get no timeline and no chapters. `get` says per page which button waits.
 - **Buttons, links and forms inside the video:** `prompts`. A form there goes to the funnel's own destinations and counts as its lead.
+- **An email when somebody watches enough:** `alert_percent`. **A moving thumbnail:** `moving_thumbnail`.
 - **Two videos against each other:** `add_to_page` with `variant_ids`, one video per version.
 - **Reading it:** `get_workspace_stats` with `videos: true` (all videos) or `video_ids` (full reports, up to 5); `list_session_journeys` says what each visit watched. The lead's `video_watched_percent` also goes to the form's destinations (map it where the destination has a field map) and can be used in the qualification rule.
 - **Limits, for the whole account (an agency and its clients together):** 5 videos, 4 hours in all, 14,000 watched minutes a month; on a trial 3 videos and 3,000 minutes. Starter and Agency plans, not the Website plan. Past the minutes the video leaves the page until the 1st of the next month and the page keeps working. There is nothing to pay for more: a refusal says which limit it was, so relay it.

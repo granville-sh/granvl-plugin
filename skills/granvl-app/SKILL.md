@@ -315,6 +315,12 @@ Note on **Campaigns** (the granvl grouping hubs that link funnels + ad campaigns
 The decision tree below routes each question to its tool. Universal habits:
 
 - **Always relay freshness, per account** on spend answers. `get_spend_summary` returns `accountFreshness[]` (one entry per connected ad account) and `freshnessCaveat`: when it is not null, say it in your own words before quoting totals (name the account and the day its spend stops) and offer Sync now on that platform's Ads page. `state: 'no_recent_spend'` means the account synced recently and simply spent nothing (paused campaigns): say that, never call it broken. `staleHours` is the newest sync of anything, so one fresh account can hide a stale one; don't rely on it alone. `get_ad_data_status` carries the same per-account fields and reads `PARTIALLY_STALE` when some accounts are behind. With `from_date` / `to_date`, `stale` is judged for that range: an account behind today whose data reaches past `to_date` is complete for it, so only relay `freshnessCaveat` when it is set. Rows with `joined: false` mean broken tracking → point at `get_tracking_health`. `mode='recognized'` also recovers UTM-stripped clicks by matching the ad's destination URL to the granvl page it hits.
+- **Judge ads on booked and won leads, not only on leads.** Every campaign, ad set and ad row of `get_spend_summary`, and every ad and variant cell of `get_ad_to_lander_performance`, carries `booked`, `won`, `costPerBooked`, `costPerWon` and `leadsWithOutcome`. The cheapest lead is often not the cheapest customer: $20 a lead with 3 of 60 booked costs $400 a booking, $40 a lead with 9 of 30 booked costs $133.
+  - Always say how many leads the numbers rest on: "9 booked; 12 of 30 leads have an outcome so far". With `leadsWithOutcome` 0, nobody has reported yet: say "not known yet", never "none booked".
+  - Outcomes come days or weeks after the click, so a new ad looks worse than it is. Compare ads over the same dates, and prefer a period old enough for outcomes to be in.
+  - Do not call an ad the best, or a loser, on booked leads until it has **at least 5 booked leads**. Below that say it is too early and go by cost per lead and cost per qualified lead.
+  - Recommend moving budget to the ad with the lower cost per booked lead; the user makes the change, or tells you to.
+  - No outcomes at all? Suggest the Leads page or connecting the CRM ("Lead qualification" below).
 - **Start sessions with `list_optimization_actions` and/or `get_daily_brief`** and lead with what changed: "overnight I paused Variant A and shipped two fresh variants; C is leading at 4.1%". This is how the user _sees_ the product working — don't leave it silent.
 - **Call `get_research_history` before proposing or generating any new variant/experiment.** It returns `wins` (repeat these), `avoid` (never re-test these), and `inconclusive`, with structured `changeType` / `metric` / `lift` capture. Never burn a test on a known loser.
 - **Record what tests teach with `save_learning`** — capture the experiment, not just the verdict: `change_type`, `change_summary`, `metric` + `baseline_value`→`result_value`, `hypothesis`. Log losers and inconclusives too.
@@ -472,6 +478,8 @@ VSL" / "who watched my video"              add_to_page); figures: get_workspace_
 
 "Are my ads tracked right?"              → get_tracking_health
 "What's my CPL / CPQL / ROAS?"           → get_spend_summary  (relay freshness!)
+"Which ads bring leads that book / buy?" → get_spend_summary  (booked, won, cost per each; say
+                                           # "12 of 30 leads have an outcome")
 "Spend by day / last month / <dates>?"   → get_spend_summary { from_date, to_date, granularity: 'daily' }
                                            # UTC days, ≤ 92 per call; say the `range` back
 "What campaigns am I running?"           → get_ad_entities    (Granvl's memory)

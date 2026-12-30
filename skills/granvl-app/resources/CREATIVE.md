@@ -273,6 +273,34 @@ name as its name, so the file name is the ad name. Stamp `angle_id` and
   each changing only the first beat (`beats: [{ id: <its id, usually 'b1'>,
   line }]`), then `add_creatives_to_testing_flow` with their `creative_id`s.
 
+**Which part of a video to change** (Meta): read `video` in
+`get_creative_performance` (or on `get_spend_summary` `byAd` rows, for ads not
+built from the bucket) and compare it with the account's own other videos,
+never with a benchmark from the web. All rates are 0..1:
+
+- `hookRate`: 3-second plays ÷ impressions. Did the opening stop them?
+- `holdRate`: ThruPlays (to the end, or 15 seconds) ÷ 3-second plays. Did they
+  stay?
+- `watched.p25` / `p50` / `p75` / `p100`: the share of impressions that got
+  that far. The biggest step down is where people leave.
+- `impressions`, `plays`, `thruPlays`: the counts behind them. Under about
+  1,000 impressions, say it is too early.
+
+| What you see | What to change |
+| --- | --- |
+| Low `hookRate` | The first 3 seconds: a new hook, same body (the video hook test above) |
+| Good `hookRate`, low `holdRate` | The middle: find the biggest drop in `watched` and cut or rewrite that part |
+| Both good, low link CTR | The offer or the call to action |
+| Good link CTR, few leads | Not the video: the landing page (`get_ad_to_lander_performance`) |
+
+A high hook rate is not a win by itself: a video that stops people and brings
+no leads still loses.
+
+Image ads have no `video` and never dilute a campaign's rates. On an ad Meta
+split by asset each video has its own `hookRate` only; `holdRate` and
+`watched` are null. A video ad with no `video` has not synced since
+2026-12-30, or nobody played it.
+
 Judge on granvl's own leads, and on qualified leads where the funnel has a
 rule (`get_creative_performance`, `get_ad_to_lander_performance`), not on the
 platform's conversion count alone, and only once each creative has had a

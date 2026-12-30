@@ -440,7 +440,7 @@ Supported values:
 | "GoHighLevel", "GHL calendar", "LeadConnector", a `/widget/booking/…` address on any domain | `gohighlevel` |
 | Anything else — different provider, internal booking tool, etc. | `custom` + `embedded_widget_config` |
 
-GoHighLevel, Calendly and Cal.com calendars are also detected from the embed code when `embedded_widget` is empty, so their bookings count either way. Set the value anyway: a detected booking is **not sent to ad platforms** unless the funnel's conversion type is Schedule (publish warns `booking_not_sent`). A link, button or redirect to a calendar is not an embed and is not detected. For a GoHighLevel calendar on an agency's own domain, keep the full `https://link.agency.com/widget/booking/…` address in the HTML (the listener trusts the domain it reads there).
+GoHighLevel, Calendly and Cal.com calendars are also detected from the embed code when `embedded_widget` is empty, so their bookings count either way. Set the value anyway: a detected booking is **not sent to ad platforms** unless the funnel's conversion type is Schedule (publish warns `booking_not_sent`). When you swap a page's calendar for another vendor's, change the value too; a page that still names the old one counts bookings on both. A link, button or redirect to a calendar is not an embed and is not detected. For a GoHighLevel calendar on an agency's own domain, keep the full `https://link.agency.com/widget/booking/…` address in the HTML (the listener trusts the domain it reads there).
 
 For `custom`, also provide `embedded_widget_config`:
 

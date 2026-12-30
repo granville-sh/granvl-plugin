@@ -1123,6 +1123,16 @@ People sign up, watch a recorded class right away, and book a call near the end.
 - **Limits, for the whole account (an agency and its clients together):** 5 videos, 4 hours in all, 14,000 watched minutes a month; on a trial 3 videos and 3,000 minutes. Starter and Agency plans, not the Website plan. Past the minutes the video leaves the page until the 1st of the next month and the page keeps working. There is nothing to pay for more: a refusal says which limit it was, so relay it.
 - **"Video hosting is not on for this workspace":** use an embed instead.
 
+**Making a video better from its figures** (2026-12-30). For "how is my video doing?", and for editing it when you have the user's file:
+
+1. **Read.** `get_workspace_stats { video_ids, range }`. `whatToFixFirst` comes first: when few press play, the thumbnail or the place on the page is the problem, not the edit. Then `biggestDropOffs` (from, to, share that leaves, what is `said` there), `mostRewatched` and `stillWatching`, one line per 1% of the video with its time. Under 30 plays, say it is too early and change nothing.
+2. **Find the reason.** `manage_hosted_video { action: "get", captions_language: "en" }` returns the whole script with times. People leave because of what came just before, so read that too. A slow opening, a repeat, a long aside, or the offer coming too late are the usual ones.
+3. **Propose, then wait for a yes.** Name the moment, the figure, the words and the change. A new file goes live at once on every page the video is on.
+4. **Edit the user's own file** with what their machine has (`ffmpeg` cuts and joins). Keep the original, write a new file, and check the joins. The times above are those of the file now on granvl: if theirs has another length, match it by the words. granvl does not hand the file back, so without it give the user the list of cuts.
+5. **Put it up.** `upload` with the same `video_id` replaces the file. Or test it: `upload` it as a second video and `add_to_page` each to its own version with `variant_ids`. The test is the fairer answer, because both get the same traffic; it takes one more of the account's videos.
+6. **Move what is set by time** after a cut: `player.button_at`, `prompts`, and chapters or captions the user wrote. Automatic captions and chapters are made again by themselves.
+7. **Read again** after 30 plays or more. After a replacement the figures are the new file's only, and `earlierFiles` has the old one's. Compare percentages, not totals, and say when the traffic changed too. One change at a time, or nobody knows which one worked.
+
 ---
 
 ## 9. Variant metadata — extras

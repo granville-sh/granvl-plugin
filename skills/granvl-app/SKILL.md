@@ -91,7 +91,7 @@ If you got this skill through the granvl plugin, it updates with the plugin — 
 
 Tools last changed: **2026-12-29**. Recently added (always listed):
 
-- `manage_hosted_video` (2026-12-29): host the user's own video for a page, with granvl's player and watch figures (PAGE-BUILDING.md section 8d). Not for ad videos
+- `manage_hosted_video` (2026-12-29): host the user's own video for a page, with granvl's player and watch figures, and edit it from where people leave (PAGE-BUILDING.md section 8d). Not for ad videos
 - `message_support`, `get_support_messages` (2026-12-29)
 - `cleanup_test_data` (2026-12-10; a staff helper before, listed for every workspace now)
 - `update_domain_legal` (2026-11-18)

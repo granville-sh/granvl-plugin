@@ -16,7 +16,8 @@ For schema and tool args, see [REFERENCE.md](./REFERENCE.md). For golden-path sc
 6. [Investigating individual sessions (journeys)](#journeys)
 7. [What to actually test (CRO patterns)](#what-to-test)
 8. [Mobile vs desktop diagnosis](#mobile-desktop)
-9. [Source-mix asymmetry diagnosis](#source-mix)
+9. [Do the ads match the page? Promise check and source mix](#source-mix)
+   - 9b. [Before recommending that an ad stops](#creative-total)
 10. [Performance Feed → action mapping](#feed-to-action)
 11. [Common reading mistakes](#mistakes)
 
@@ -317,25 +318,41 @@ When the Performance Feed surfaces a `MOBILE_GAP` insight (or the user asks abou
 
 ---
 
-## <a name="source-mix"></a>9. Source-mix asymmetry diagnosis
+## <a name="source-mix"></a>9. Do the ads match the page? Promise check and source mix
 
 When `CHANNEL_MIX` insight fires (top traffic source converts <70% of funnel-wide rate), the issue is almost always **message mismatch** — the ad/post promised something the LP doesn't deliver. Diagnostic flow:
 
-### Step 1 — read the active LP
+### The promise check
 
-`get_variant` on the funnel's currently-active LANDING variant.
+The same check answers "do my ads match my pages?". Run it when the user asks, when `CHANNEL_MIX` fires, or when an ad gets clicks and few leads.
 
-### Step 2 — ask the user about the source
+1. **Read both sides in one call.** `get_ad_to_lander_performance { include_copy: true }`. Each ad in `byAd` carries `adText` (what it says); `pages[variantId]` holds what each page it lands on says (`headline`, `subheadline`, `opening`, `buttons`, `prices`, `offerLines`). Start with the ads that spend the most.
+2. **Judge each ad against the page most of its visitors land on.** Take the one main promise in the ad (the offer, price, time, audience or worry it leads with) and look for it in the headline, the subheadline and the first button:
+   - **Strong:** the page leads with the same promise.
+   - **Partial:** the promise is there, but a detail the ad led with (the price, "2 minutes", "over 60s") is missing or further down.
+   - **Weak:** the page leads with something else.
+   - **Can't tell:** `adText` is null, or the promise is spoken in the video or drawn on the image. `list_ad_creatives { preview_ids }` shows you an image from the granvl library; for a video, or an ad made in the ad platform, ask the user. Never guess.
+   An ad that rotates several texts is as strong as its weakest one: name the text that doesn't fit.
+3. **Show a short table:** the ad, what it promises, what the page says, the rating, one suggested fix. Lead with the weak ones that spend the most, and leave the strong ones out unless asked. It is your reading, not a measurement: say so, and give the ad's own numbers beside it.
 
-"Meta is your biggest traffic source but it converts 3× worse than search. What's the headline copy in the Meta ads driving here? The page leads with [whatever the headline says]; if your ads promise X but the page promises Y, that's likely the gap."
+**Fixing one**
 
-### Step 3 — propose a source-tuned variant
+- **Every ad on the page makes the same promise:** draft a variant whose headline says it and split test it as usual.
+- **Only this ad makes it:** draft a variant for this ad (`create_variant`, weight 0; `angle` to match), publish after the user's yes, and take its `pinnedUrl` (`get_variant`). Everyone else keeps the normal split.
+- **Pointing a Meta ad at it:** granvl can't change the link of an existing ad. Build a copy: `create_meta_ad { copy_from_ad_id, link_url: <pinnedUrl>, creative_ids, … }`. The texts come across, the image or video is picked from the library, and in an ad set that is already running the copy is created paused. The user turns it on beside the original, or changes the link in the ad platform themselves.
+- **Check the claim before it goes on the page.** An ad saying "from $19 a month" is not proof of it. Ask the user to confirm any price, time, saving or guarantee you carry over, and keep to the ad category rules (SKILL.md).
+- When the ad promises something the business can't stand behind, the fix is the ad, not the page.
 
-If the user shares the ad copy, draft a v2 whose headline mirrors the ad. Set `angle` to match (e.g. `urgency` for a "limited time" ad, `social-proof` for a UGC ad).
+## <a name="creative-total"></a>9b. Before recommending that an ad stops
 
-### Step 4 — split test it
+One creative often runs in several ad sets. Each ad alone can look too new to judge while the creative has already had a fair chance: $40 in each of three ad sets with no lead is $120 with no lead.
 
-50/50 against the current variant, only using traffic from that source. (Granvl can't filter traffic by source server-side yet; the test will catch the broader signal anyway since the source is your biggest segment.)
+- Read `get_creative_performance` first. It adds up every ad and campaign that used the creative. Judge the creative on that total, and say both numbers: this ad's, and the creative's.
+- It only covers creatives run from the granvl library. An ad made in the ad platform is not in it: say you can't see the creative's total, and ask the user whether the same image or video runs in other ad sets. If it does, add those ads up from `get_spend_summary`.
+- **No lead on the total, and the total is 2 to 3 times the usual cost per lead:** recommend stopping the creative everywhere it runs.
+- **No lead in one ad set, leads in others:** the creative works. That ad set (its audience or placement) is the question, so recommend stopping that ad only.
+- **`sharedConversions`** are leads from ads that mix several creatives. They can't be credited to one, so don't call a creative leadless on the strength of them.
+- Low click-through alone is not a reason to stop an ad that brings leads.
 
 ---
 
@@ -388,9 +405,10 @@ When the user clicks "Ask Claude →" on a Performance Feed card, you receive a 
 ```
 1. list_funnels
 2. get_funnel({ funnel_id })
-3. get_variant on the active LANDING
-4. Reply asking the user about the ad copy for the asymmetric source (don't act yet)
-5. Once user shares: create_variant tuned for that source's audience + set_weights 50/50
+3. get_ad_to_lander_performance({ include_copy: true }) and run the promise check (§9)
+   No ads for that source, or adText null: ask the user what the ad or post says
+4. Show the user the mismatch and the fix (don't act yet)
+5. On their yes: create_variant that keeps the ad's promise, pinned to the ad or split 50/50 (§9)
 ```
 
 ---

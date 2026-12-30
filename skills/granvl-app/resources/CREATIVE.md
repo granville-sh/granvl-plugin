@@ -374,6 +374,18 @@ Never script anyone to pose as a customer, and never write results they
 cannot document. A spokesperson says "we" and "our clients". A testimonial is
 a real customer's own words, used with their permission.
 
+### A presenter script from buyers' own words
+
+When the brand has a research report (`list_research_documents`, `get_research_document`), don't start from a blank page. Draft three scripts from its customer quotes and let the user pick:
+
+1. **One worry per script.** Take three different worries, each backed by a real quote. No quote behind it, no script on it.
+2. **Open on the worry in the buyer's words,** turned to face the viewer: "Putting off life insurance because you don't want a medical?" Use their words for the worry, never the quote read out as the presenter's own story.
+3. **Then what happens:** what the offer does about that worry, in one or two plain steps, then the call to action. About 60 to 90 words.
+4. **The presenter is not a customer.** No "I was putting it off too", no "then I found this". It says "you" and "they". The rule above about never speaking as a customer or an expert has no exception for a real quote.
+5. **List every claim under each script** ("some policies skip the medical", "a licensed broker calls you", "takes two minutes") and ask the user to confirm each one before `setup_video`. Drop a claim they can't back up.
+
+Show each one as: the buyer's quote with its link, the script, the claims to confirm. Three scripts on three worries is also a fair hook test (section 9).
+
 ### Writing a b-roll ad
 
 You write the `scene` from the offer; you write `overlay_text` with the user.

@@ -1025,9 +1025,9 @@ Same `plan` shape as plan_search_campaign, plus `research_document_id` when save
 
 Returns `{ plan: { structure: 'stag' | 'campaign_per_theme', structureReason, themes: [{ name, totalVolume, startingCpcUsd, keywords: [{ keyword, matchType: 'EXACT' | 'PHRASE', searchVolume, cpc, intent, reasons }] }], negatives, dropped, competitorTerms, totals }, research_document_id, market, seeds, credits_charged, balance_credits, next }`. Costs a few credits; no confirmation.
 
-#### `triage_search_terms` `{ account_id, campaign_id?, days?, vertical?, brand_terms?, competitor_terms? }`
+#### `triage_search_terms` `{ account_id, campaign_id?, days?, cost_per_lead?, vertical?, brand_terms?, competitor_terms? }`
 
-Returns `{ keep, review, negatives_suggested: [{ searchTerm, costUsd, clicks, conversions, intent, reasons, suggested_match, why }], new_theme_candidates, message }`. Read-only.
+Read-only. Fields and rules: GOOGLE-ADS.md, "Negatives hygiene".
 
 #### `list_creative_formats` `{ category?, tone?, awareness?, previews?, limit? }`
 

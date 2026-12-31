@@ -136,7 +136,7 @@ Two-step. Cascades variants + events for that page (archived instead when it has
 
 #### `create_variant` `{ page_id, name, html_content, headline, angle_hypothesis, value_proposition, target_audience, form_factor, weight?, headline_type?, cta_type?, angle?, page_style?, embedded_widget?, embedded_widget_config?, allow_new_fields? }`
 
-The five attribution fields (`headline` verbatim H1, `angle_hypothesis`, `value_proposition`, `target_audience`, `form_factor`) are **required** — the call rejects without them (see SKILL.md "Variant metadata"). Status defaults to `DRAFT`. `weight` defaults to 50; sums across active variants must reach 100. `embedded_widget` ∈ `calendly | cal_com | hubspot_meetings | acuity | savvycal | tidycal | gohighlevel | custom | null` — set it whenever the variant embeds a booking widget (with `custom`, also provide `embedded_widget_config: { originPattern, matcherJs }`); see PAGE-BUILDING §2c.
+The five attribution fields (`headline` verbatim H1, `angle_hypothesis`, `value_proposition`, `target_audience`, `form_factor`) are **required** — the call rejects without them (see SKILL.md "Variant metadata"). `weight` defaults to 100 for a page's first variant, else 0; sums across active variants must reach 100. `embedded_widget` ∈ `calendly | cal_com | hubspot_meetings | acuity | savvycal | tidycal | gohighlevel | custom | null` — set it whenever the variant embeds a booking widget (with `custom`, also provide `embedded_widget_config: { originPattern, matcherJs }`); see PAGE-BUILDING §2c.
 
 #### `bulk_create_variants` `{ page_id, variants: [{ name, html_content, headline, angle_hypothesis, value_proposition, target_audience, form_factor, weight?, embedded_widget?, ... }] }`
 
@@ -166,7 +166,7 @@ Variant fields + preview URL + **`pinnedUrl` / `pinToken`** (also on every varia
 
 Two-step.
 
-This archives (soft-deletes): the variant leaves routing but analytics history is preserved. There is no `status` field on `update_variant` — pause with `set_weights` weight=0, archive with `delete_variant`, activate via `publish_funnel`.
+This archives (soft-deletes): the variant leaves routing but analytics history is preserved. There is no `status` field on `update_variant` — pause with `set_weights` weight=0, archive with `delete_variant`, resume with `set_weights`.
 
 #### `set_weights` `{ page_id, weights: [{ variant_id, weight }] }`
 
@@ -325,7 +325,7 @@ Onboarding from the agent: creates a workspace owned by the signed-in user in th
 - `name` — 2–60 characters, usually the business or brand name.
 - `business_type` — `agency` | `business` | `solo`, optional; recorded for the account, not stored in granvl.md.
 - `website_url` — optional (`acme.com` or a full URL); normalized and echoed back for the intake. **No brand kit is extracted** from it.
-- `allow_additional` — default `false`: an existing workspace is returned (`created: false`) and nothing is created or counted. `true` creates another (an agency's next client) and switches to it; refused on Starter (one workspace).
+- `allow_additional` — default `false`: an existing workspace is returned (`created: false`) and nothing is created or counted. `true` creates another (an agency's next client) and switches to it; refused on a one-workspace plan (Starter).
 
 Returns `{ workspace_id, name, created, active: true, website_url?, next }`; `next` says what to do: the intake → `update_workspace_context`, then the first page (SKILL.md "Brand-new workspace"). Refused on API-key connections (a key is bound to one workspace) and for accounts pending approval. At most 5 new workspaces per user per day, shared with the dashboard.
 
@@ -412,7 +412,7 @@ Single variant's metrics + funnel totals for context (with `phoneTaps` / `calls`
 
 Trend line — `points[]` of `{ bucket, visitors, conversions, clickThrus, qualifiedConversions, convRatePct }` per **PST calendar day** (`granularity: 'day'`, default) or **ISO week** (`'week'`, Monday-start). Zero-filled across the window, so a no-traffic day is an explicit `0` (use it to spot _when_ traffic dropped). Same counting rules as `get_funnel_stats`, so the series reconciles with the totals. Capped at 400 points (most-recent kept). This is the tool for "plot my conversion rate over 30 days" / "did traffic drop, and when?".
 
-#### `get_workspace_stats` `{ group_by?, range?, start?, end? }`
+#### `get_workspace_stats` `{ group_by?, range?, start?, end?, videos?, video_ids? }`
 
 Portfolio rollup across **all** funnels in the workspace. `group_by: 'funnel'` (default) → one row per funnel; `'platform'` → aggregate by `Funnel.platform` (`GOOGLE_SEARCH`, `META`, … ; `UNSET` for untagged). Each group: `{ key, label, funnelCount, visitors, conversions, clickThrus, qualifiedConversions, convRatePct, qualifiedConvRatePct }`, plus workspace `totals` — `funnelsWithTraffic` (funnels with a visitor in the window; `funnels` is the same number, kept for compatibility) and `funnelsTotal` (every live funnel, traffic or not; this is the count `list_brands` reports). Same counting rules as `get_funnel_stats` (groups reconcile with each funnel's own stats). Top 100 groups. This is the tool for "which funnel converts best?" / "Meta vs Google across everything".
 
@@ -857,7 +857,7 @@ Whole-file replace of `granvl.md` (≤64 KB). Read, modify, write the complete d
 
 Returns `{ balance_credits, allowed_regions, default_image_model, video_models_note, models: [{ id, kind, label, region, approx_credits, note }] }` (`default_image_model` only when `kind` is image or omitted; `video_models_note` only when `kind` is video or omitted). Video models are raw-clip models for `generate_video`: their `note` says so and points video ads at `setup_video` — never present them or their prices as video templates. `kind` ∈ image | video | research. Models outside the workspace's allowed regions (default: all, US + EU + SG) are omitted.
 
-#### `generate_image` `{ brief, model?, reference_asset_ids?, use_product_images?, aspect_ratio?, resolution?, funnel_id? }`
+#### `generate_image` `{ brief, text?, model?, reference_asset_ids?, use_product_images?, aspect_ratio?, resolution?, funnel_id? }`
 
 Image models: nano-banana-2.1 (default) and gpt-image-2 (when the user asks for ChatGPT's image model). No others. `model` omitted → nano-banana-2.1; the old ids `nano-banana-2` / `nano-banana` resolve to it; any other id is rejected with an error naming the two.
 
@@ -1155,7 +1155,7 @@ When a visitor hits `/some-slug` on a custom domain pointed at Granvl:
 2. Rate-limited per `(ip, variantId)` — sub-buckets per variant.
 3. **Honeypot check**: if any of `_gotcha`, `website`, `url`, `homepage`, `phone_number_2` is non-empty, server fakes success but does nothing.
 4. Schema validation: max 50 fields, each value ≤ 10 KB.
-5. Variant lookup → must exist and be `ACTIVE`. Inactive → `submitted: false`.
+5. Variant lookup → must exist and not be archived. Archived → `submitted: false`.
 6. **Resolve identity** from `gv_visitor` / `gv_session` cookies (with cookie-blocked fingerprint fallback).
 7. **Qualification eval**: if `Funnel.qualificationRule` is set, evaluate it against the submission data **in memory**, then upsert a `LeadQualification(source: RULE)` row with the qualified yes/no result. Non-fatal — failures here never block the submission.
 8. **Persist a `FormSubmission` row** containing `visitorId / sessionId / variantId / funnelId / userAgent / referer / ipHash` — but NOT the field values. Audit-trail row only.
@@ -1592,7 +1592,7 @@ Drop this script and the `<span class="gv-error">` pattern on every field. Error
 ### "My form's not submitting"
 
 - Check the `<form>` has no `action` attribute. The auto-rewriter only handles standard tag shapes — leave `action`/`method` off entirely.
-- Inactive variants reject submissions silently. Publish the funnel (`publish_funnel`) — publishing is what flips variants ACTIVE.
+- Archived variants reject submissions silently. Check the page is served by a current variant.
 
 ### "My thank-you page isn't being redirected to"
 
@@ -1623,7 +1623,7 @@ Drop this script and the `<span class="gv-error">` pattern on every field. Error
 ### "Variant weights aren't taking effect"
 
 - `pages_variant_<pageId>` cookie pins the visitor to their variant for ~30 days. Test in incognito.
-- Variant must be `ACTIVE`. `DRAFT` and `PAUSED` get 0 traffic regardless of weight — `publish_funnel` is what activates; weight=0 is what pauses.
+- A variant with weight 0, or archived, gets no traffic. On a live funnel `set_weights` applies without a publish.
 
 ### "Pages cache for 60s"
 
@@ -1631,7 +1631,7 @@ Drop this script and the `<span class="gv-error">` pattern on every field. Error
 
 ### "Forms work in preview but not on the live domain"
 
-- Preview URLs bypass full validation. Live domain needs: variant `ACTIVE`, funnel has a verified `Domain` connected.
+- Preview URLs bypass full validation. Live domain needs: a published funnel, a variant with weight, and a verified `Domain` connected.
 
 ---
 

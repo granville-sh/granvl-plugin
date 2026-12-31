@@ -109,6 +109,14 @@ Changed 2026-12-30 (an argument, no new tool, nothing to refresh): `triage_searc
 
 Changed 2026-12-30 (result fields, no new tool, nothing to refresh): `get_creative_performance` and `get_spend_summary` rows with a Meta video ad carry `video`: `hookRate`, `holdRate` and how much of it people watched (CREATIVE.md section 9 says what each one tells you to change).
 
+Changed 2026-12-30 (result fields, no new tool, nothing to refresh): `get_spend_summary` and `get_ad_to_lander_performance` rows carry `booked`, `won`, `costPerBooked`, `costPerWon` and `leadsWithOutcome` (see "Answering spend + optimization questions" below).
+
+Changed 2026-12-27 to 2026-12-30 (arguments, no new tool, nothing to refresh). An older tool list still works: the server reads these whether or not your list shows them.
+
+- Pages and thank-you pages: `get_page_scaffold` `thank_you_kind`; `create_page` / `update_page` `qualification_audience: 'booked'` (the page after a booking); `embedded_widget: 'gohighlevel'`; `update_funnel` `cookie_banner`. `get_funnel_stats` can return `firstPageSplit` (a warm-up page against none) and `thankYouPages` (next-step rate). PAGE-BUILDING.md sections 1c, 2c, 8 and 8b.
+- Video on a page: `get_workspace_stats` `videos` / `video_ids`. PAGE-BUILDING.md section 8d.
+- Lead outcomes: `set_domain_crm_stages` `workspace_outcomes`; `update_domain_tracking` `lead_stages_to_meta` and `lead_stages_custom_events`; `get_tracking_health` returns `leadStageSignals` and `unsentBookings`. "Lead qualification" below.
+
 Changed 2026-12-14 (arguments, no new tool, nothing to refresh): `update_funnel` takes `phone_tap_converts`, `call_tracking_enabled` and `send_qualified_calls_to_ads` (phone taps and call outcomes, see "Phone calls" below), and `get_analytics_events` takes `type: 'PHONE_TAP'`. An older tool list still works: the server reads the arguments whether or not your list shows them.
 
 Changed 2026-12-13 (arguments, no new tool): `record_external_conversion` takes `session_id` + `funnel_id` (no `click_id`), `dry_run` and `event_changed_since`, to send a conversion granvl already recorded to the funnel's ad platforms with its original time, under the conversion event the funnel has now, for a lead that converted while the funnel had no event or another one. Dry run first and show the user the plan; Owners and Admins only; it records nothing new. On `status: needs_confirmation` ask the user whether the event was different then, never assume it, and pass `event_changed_since: true` only on their yes (REFERENCE.md `record_external_conversion`). An older tool list still works: the server reads the arguments whether or not your list shows them. If your client refuses the call for a missing `click_id`, it loaded the older list: ask for the refresh once; meanwhile the user can press **Send to ad platforms** in the lead's sidebar on the funnel's Leads tab.
@@ -167,7 +175,7 @@ Brand specifics — colors, fonts, logo, voice — live in the **brand kit**, pe
 
 If any tool answers **"No workspace yet"** — the user's first contact with granvl is you, so `get_workspace_context`, `list_funnels` and `list_workspaces` come back empty with that `next` — ask one line: _"What's the business called, and its website if it has one?"_ Then call `create_workspace({ name, website_url?, business_type? })` (`business_type`: `agency` | `business` | `solo`, when they've said). It becomes the active workspace for this connection, so go straight on to the intake below and the first page. Never send them to the dashboard to make one.
 
-- Call it only on that answer. With a workspace already active it returns that one (`created: false`) and creates nothing; `allow_additional: true` is for an agency adding a client. The Starter plan has one workspace, so it is refused there: put a second business in the same workspace as its own domain and brand.
+- Call it only on that answer. With a workspace already active it returns that one (`created: false`) and creates nothing; `allow_additional: true` is for an agency adding a client. A plan with one workspace, such as Starter, refuses it: put a second business in the same workspace as its own domain and brand.
 - It does not extract a brand kit from the website: use the site in the intake (name, voice, look) and fill the brand kit once there's a domain.
 - Refused on API-key connections (a key is bound to one workspace).
 
@@ -266,6 +274,10 @@ granvl can run image generation, video generation, and cited web research for th
   - **After:** a take that comes out wrong (a sentence left out, a number or the last line said differently) is made again once automatically; small wording changes are fine and the captions follow what was said. `render_video { run_id, redo_clip: n }` makes one clip again (asks for its cost); `render_video { run_id, caption_preset }` changes the captions (`list_caption_presets { run_id }` shows the UGC styles). When the user wants their own people on camera, the film-it-yourself kit is still the way (CREATIVE.md section 10). With a shell and files (Claude Code, Cowork, Codex), a finished ad can also be trimmed or joined on the user's machine when these options are not enough: [CREATIVE.md](./resources/CREATIVE.md) section 11. **Text-only runs** (when asked for): a clip the service refuses or fails is made again another way (from the text alone, then another way that keeps the person where it can); `ugc.different_person` names a clip made a way that may show a different person: tell the user plainly and offer `render_video { run_id, redo_clip: n }`.
   - **When the video service is down:** the run is not failed. It comes back with `paused.outage: true` and keeps its status; every clip already made is kept and nothing is charged for the failed attempts. It tries again on its own (every few minutes at first, for up to about an hour and a half) and finishes when the service is back. Tell the user exactly that, in those plain words: it is the video service, not their presenter or script. Don't start a new run and don't make a new presenter; `render_video { run_id }` tries again now if they ask. If it still fails after that, the error says the service was down: tell them to try again later (`render_video` on the failed run keeps the clips that worked). **A line the service will not make** is different: while the service is making other clips it tries that line again a minute and a half later, three times in all, then leaves it out (`ugc.dropped` names it, `ugc.declined: true`; a one-clip run fails with "The video service would not make this line after three tries, although it was making other videos…"). The service is working: never tell the user it is down. Offer to try again first, since that often works (`render_video { run_id }` on the failed run, or `render_video { run_id, redo_clip: n }` on a finished one). If it keeps happening, offer a reworded line that says the same thing more plainly (it sometimes declines lines about loans, insurance or other regulated offers) and make a new run with `create_ugc_video`, the same presenter and the reworded script. Nothing is charged for the failed tries.
 - **Say numbers in words.** A beat's `line` is read and captioned exactly: the figure goes in `overlay`, the words in `line` ("That is about twelve hundred dollars a year."), and phone numbers go on the end card. Video lengths and raw-clip briefs: CREATIVE.md sections 4 to 6.
+- **The user can follow and approve on the Ad generations page** (`/dashboard/creative/generations`, 2026-12-30). It shows every image and video being made, waiting or stopped, and what is finished.
+  - **A storyboard can be approved there**, with its scenes, cost and narrator. That run is then already started: never approve it a second time. When the user says "I approved it", one `poll_video_render { run_id }` tells you where it is.
+  - **Buttons there copy a request for the user to paste to you.** It names the exact thing: `asset_id` (an image or a raw clip), `creative_id` (a finished video) or `run_id` (a storyboard, with `beat_id` for one scene). Use those ids as they are and do not ask which one they mean. A scene change is `update_video_beat { run_id, beat_id, … }`; "turn this picture into a video" passes the picture's `asset_id` as `first_frame_asset_id`; "keep the rest, new opening" is `create_video_variant`.
+  - Most of these requests ask for the cost first. Tell the user the cost and wait for a yes before anything is made, also when it is under the 20 credits that would run without asking.
 
 ### Research and campaign planning
 
@@ -323,6 +335,7 @@ The decision tree below routes each question to its tool. Universal habits:
   - Always say how many leads the numbers rest on: "9 booked; 12 of 30 leads have an outcome so far". With `leadsWithOutcome` 0, nobody has reported yet: say "not known yet", never "none booked".
   - Outcomes come days or weeks after the click, so a new ad looks worse than it is. Compare ads over the same dates, and prefer a period old enough for outcomes to be in.
   - Do not call an ad the best, or a loser, on booked leads until it has **at least 5 booked leads**. Below that say it is too early and go by cost per lead and cost per qualified lead.
+  - The **Winner / Testing / Loser** label the user sees beside a Meta or TikTok ad follows the same rule: once one ad in the account has 5 booked leads, ads whose leads have outcomes are judged on cost per booked lead against the account's average (Winner at 0.8 times it or less, Loser at 1.6 times or more), and those in between, or with fewer than 5 booked, say Testing. The other ads are judged on cost per lead. The label is not in tool results, and Google and Microsoft ads have none.
   - Recommend moving budget to the ad with the lower cost per booked lead; the user makes the change, or tells you to.
   - No outcomes at all? Suggest the Leads page or connecting the CRM ("Lead qualification" below).
 - **Start sessions with `list_optimization_actions` and/or `get_daily_brief`** and lead with what changed: "overnight I paused Variant A and shipped two fresh variants; C is leading at 4.1%". This is how the user _sees_ the product working — don't leave it silent.
@@ -472,6 +485,9 @@ quiz or video"                             next page, no data-pages-convert, no 
 "Put my video on the page" / "host my    → manage_hosted_video (upload → get until ready →
 VSL" / "who watched my video"              add_to_page); figures: get_workspace_stats { videos: true }.
                                            PAGE-BUILDING.md §8d. Ad videos are setup_video
+
+"My form says it is closed" / "leads     → a flood of submissions closed the funnel's forms for a
+stopped all of a sudden"                   while: PAGE-BUILDING.md §2e. Else get_form_destinations
 
 "Webinar / free class funnel"            → create_funnel_from_template (webinar-booked-call) →
                                            PAGE-BUILDING.md §8c
@@ -714,7 +730,7 @@ VSL" / "who watched my video"              add_to_page); figures: get_workspace_
                                            update_variant       (with new html_content + change_summary)
 
 "Fork this" / "make a version of X"      → get_variant_html     (read what's there)
-"Copy this winning page to my funnel"      duplicate_variant    (creates DRAFT copy, weight: 0)
+"Copy this winning page to my funnel"      duplicate_variant    (creates a copy at weight 0)
 "Iterate on [teammate]'s page"             update_variant       (iterate on the COPY, not the source)
                                            # Cross-funnel: provide target_page_id
                                            # Same-type pages only (LANDING→LANDING etc.)
@@ -969,7 +985,7 @@ If any link in that chain fails, fix it before reporting the funnel as done.
 
 ### Publish is the safety net, not the target
 
-**Publish is also when wiring lands on the live site.** The bake is where form actions, destination adapters, fan-out, credentials, and injected fields are applied — so form, destination, and field changes only take effect on the live site after a re-publish. Changed a form or its destination on a published funnel? Re-`publish_funnel` before verifying anything live.
+**What goes live by itself.** On a published funnel, an `update_variant` HTML edit, weights, form destinations and their field maps, and funnel or tracking settings reach the live page by themselves, usually within a few minutes. So treat the call itself as the change going live. An edit the user makes by hand in the page editor stays a draft until they publish. **On a live funnel a publish is not a gate for new work:** anything with weight above 0 is served, published or not. A new page's first variant gets weight 100 by default, so the page is live at its address as soon as it has one; pass `weight: 0` to `create_variant` to build it unseen. Further variants start at 0 and serve once you give them weight. Show the user the preview, then `set_weights` when it is ready, then publish (a page whose weights do not add up to 100 is refused). The checks below run only on a publish: after an HTML edit or a form change, publish again to get them, then verify on the live page.
 
 `publish_funnel` runs every variant through a deterministic validator and returns `validation.autoFixes` + `validation.warnings` (stable codes) plus `budgetViolations[]` (performance budgets, warn-only). **Walk every warning and budget violation in the same session** — fix via `update_variant`, re-publish, repeat until clean. Never tell the user a page is "fully optimized" while `budgetViolations` is non-empty. After publish, `get_page_speed` returns the Lighthouse score (hourly re-score; `pending` right after publish) — if score < 90, apply the `opportunities[]` and republish. The full code → fix playbook is in [resources/PAGE-BUILDING.md](./resources/PAGE-BUILDING.md) §6.
 
@@ -1009,6 +1025,8 @@ A `CONVERSION + action=form_submit` says the visitor submitted; a `LeadQualifica
 **Outcomes to Meta.** Where a domain has the switch on, granvl sends its qualified, booked and won leads to the Meta pixel, so ad sets can optimize for better leads. `get_domain` → `lead_stages_to_meta` shows the switch; not every workspace has it yet, and then there is nothing to offer. Turning it on: `update_domain_tracking({ domain_id, lead_stages_to_meta: true })`, with the user's yes. Once it is on, an outcome you set with `mark_lead_qualified` can go to Meta too and can't be taken back, so ask the user before you set one.
 
 **Declare form schemas with `set_funnel_form_fields`** whenever you build or change a form — the rule UI then offers real dropdowns instead of field names guessed from your HTML.
+
+**What happens to leads that do not fit**: `set_qualification_settings { funnel_id, show_unqualified_in_stats?, fire_unqualified_to_ads? }`. By default they stay in the funnel's numbers (`true`) and are not sent to the ad platforms (`false`), so the ads learn from the leads that fit. Change either only when the user asks.
 
 **Optimization implication:** compare variants on the funnel's `leadingMetric` from `get_funnel_stats` (booked rate once the CRM reports, fit rate once a rule exists, else conversion rate) and name it. Fit and outcome are two signals: a variant with a high fit rate and a low booked rate means the rule needs tightening, not that the variant lost. Qualified vs. unqualified leads can also route to different thank-you pages (`qualification_audience` on TY pages) — recipe in [resources/PAGE-BUILDING.md](./resources/PAGE-BUILDING.md) §8.
 

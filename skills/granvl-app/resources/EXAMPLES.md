@@ -124,15 +124,15 @@ create_variant({
 
 ### Step 5 — Hand off
 
-Don't activate the variants yet. Reply to the user with:
+Don't publish yet. Reply to the user with:
 
-> Built `northline_delivery_hiring` with a benefit-led landing + thank-you page. Both are in DRAFT. Preview URLs:
+> Built `northline_delivery_hiring` with a benefit-led landing + thank-you page. The funnel is a draft. Preview URLs:
 > - Landing: `<previewUrl>`
 > - Thank-you: `<previewUrl>`
 >
-> Once you've connected a domain (`/dashboard/domains` or ask me to walk through DNS), I'll flip them to ACTIVE.
+> Once you've connected a domain (`/dashboard/domains` or ask me to walk through DNS), I'll publish it.
 
-The user will likely say "looks good, ship it." That's when you `publish_funnel` — publishing is the ONLY thing that flips variants to ACTIVE (`update_variant` has no `status` field) — AFTER confirming a domain is attached.
+The user will likely say "looks good, ship it." That's when you `publish_funnel` — publishing is what puts a draft funnel live, with every variant that has weight — AFTER confirming a domain is attached.
 
 ---
 
@@ -181,9 +181,9 @@ set_weights({
 })
 ```
 
-### Step 4 — Activate the new variant
+### Step 4 — Give the new variant traffic
 
-`create_variant` defaults to `DRAFT`. The user expects a 50/50 test — set the weights, then publish (publishing is what activates variants; there is no `status` field on `update_variant`):
+A page's second variant starts at weight 0. The user asked for a 50/50 test, so set the weights. On a live funnel that call sends visitors to the new variant within minutes, before the publish. Then publish to run the checks:
 
 ```
 set_weights({ page_id: "<page>", weights: [
@@ -361,7 +361,7 @@ The "want me to handle that?" line invites the user to authorize a mutation rath
 
 ### Step 1 — Confirm everything's wired up
 
-You should already know the funnel is in DRAFT with variants ACTIVE and a verified domain attached (via the earlier conversation). If you're unsure:
+You should already know the funnel is in DRAFT, its variants have their weights, and a verified domain is attached (via the earlier conversation). If you're unsure:
 
 ```
 get_funnel({ funnel_id })
@@ -493,9 +493,9 @@ update_funnel({
 
 If `working: false`, relay its `problems` (they say what was found and what to change) and verify again after the user fixes them. DNS can take up to an hour to propagate. Never attach a funnel to a domain that isn't working.
 
-### Step 4 — Publish (this is what activates variants)
+### Step 4 — Publish (this is what puts the funnel live)
 
-The variants are usually still `DRAFT` at this point. There is no activate call — `publish_funnel` bakes the HTML and flips every weighted variant ACTIVE in one step.
+Variants have no status of their own: every one with weight above 0 is live once the funnel is. `publish_funnel` checks the pages, bakes the HTML and puts the funnel live in one step.
 
 ```
 publish_funnel({ funnel_id: "<funnel>" })            // preview: summary + confirmation_token, nothing changes
@@ -1174,7 +1174,7 @@ Each MCP tool maps to one of these verbs. Your tool-call response message is the
 | `update_variant` (default) | `updated` | gray |
 | pause a variant (set its `weight: 0` via `set_weights`) | `weights_set` (renders as "Routed") | green |
 | `delete_variant` (archives; history preserved) | `archived` | gray |
-| `publish_funnel` activating a variant | `promoted` | green |
+| `publish_funnel` putting a new variant live | `promoted` | green |
 | `delete_variant` | `deleted` | red |
 | `set_weights` | `weights_set` (renders as "Routed") | green |
 | `create_domain` | `created` | green |

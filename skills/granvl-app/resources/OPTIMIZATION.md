@@ -96,7 +96,7 @@ If `get_funnel` shows a variant winning overall but you have reason to believe a
 
 ### 1. Variant traffic balance
 
-Are the visitor counts roughly proportional to the weights? If you set 50/50 and the actual split is 70/30, something's broken (sticky cookie collision, weights misconfigured, one variant in DRAFT, etc.). Investigate before reading any other signal.
+Are the visitor counts roughly proportional to the weights? If you set 50/50 and the actual split is 70/30, something's broken (sticky cookie collision, weights misconfigured, one variant archived, etc.). Investigate before reading any other signal.
 
 ### 2. Variant conv rate spread
 
@@ -112,7 +112,7 @@ Ask the user what they consider "good" for this funnel type. Rules of thumb (don
 
 ### 4. Outlier variants
 
-If one variant has 5× the visitors of another with similar weight, the high-traffic one probably went into ACTIVE earlier. Check `createdAt` for context.
+If one variant has 5× the visitors of another with similar weight, the high-traffic one probably started getting traffic earlier. Check `createdAt` for context.
 
 ---
 
@@ -370,7 +370,7 @@ When the user clicks "Ask Claude →" on a Performance Feed card, you receive a 
 5. Draft new variant fixing the issues you found
 6. create_variant({ ..., html_content })
 7. set_weights — split 50/50 with the current variant
-8. publish_funnel({ funnel_id }) → show the returned summary, and after the user's yes publish_funnel({ funnel_id, confirmation_token }) — publishing is what activates the new variant (no status field on update_variant)
+8. publish_funnel({ funnel_id }) → show the returned summary, and after the user's yes publish_funnel({ funnel_id, confirmation_token }) — on a live funnel the new variant is already getting traffic from step 7; the publish runs the checks
 9. Reply to user: "Drafted a mobile-fixed variant. Live at 50/50 against v3. I changed: [bulleted list of what you fixed]."
 ```
 
@@ -396,7 +396,7 @@ When the user clicks "Ask Claude →" on a Performance Feed card, you receive a 
 3. get_variant({ variant_id })
 4. Find heavy assets — large <img> without dimensions, render-blocking <script>, sync font loads
 5. Draft fix: compressed-image markup, preloaded fonts, async-loaded scripts
-6. create_variant + set_weights 50/50 + activate
+6. create_variant + set_weights 50/50 + publish_funnel
 7. Reply: "Drafted a perf-optimized variant. Changes: [bullet list]. Should drop LCP by ~[estimate]ms."
 ```
 

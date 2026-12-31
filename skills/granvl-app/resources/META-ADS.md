@@ -121,6 +121,19 @@ Only this workspace's own ad sets: one in an ad account not connected here (or r
 
 The account's Meta pixels (id, name) for conversion-optimized ad sets. Provide a `pixel_id` + `custom_event_type` (PURCHASE / LEAD / COMPLETE_REGISTRATION / …) to `create_meta_adset` with `optimization_goal: OFFSITE_CONVERSIONS` to optimize toward real conversions instead of clicks. Read-only.
 
+**`event_warning` in the `create_meta_adset` reply:** Meta has not seen that event on the pixel in the last 7 days, so the ad set has nothing to learn from. The ad set is made anyway. Tell the user before they turn it on, and offer an event the pixel already gets.
+
+**Optimizing for better leads, not only more of them.** Where a domain sends lead outcomes to Meta (SKILL.md, "Outcomes to Meta"), an ad set can optimize for a later step:
+
+| Step          | `custom_event_type`                            |
+| ------------- | ---------------------------------------------- |
+| Any lead      | the funnel's own conversion event, often `LEAD` |
+| Qualified     | `SUBMIT_APPLICATION`                           |
+| Booked        | `SCHEDULE`                                     |
+| Won           | `PURCHASE`                                     |
+
+Read `get_tracking_health` → `leadStageSignals` first (absent = this workspace does not have it). For each ad set it gives the last 7 days' `counts` per step and `advice`: the deepest step with enough volume, `recommended` at 50 or more a week and `caution` at 30 to 49, where costs move more. Below 30 at every step, stay on the lead event and suggest fewer ad sets, so each one gets more conversions. Volume counts per ad set: 60 bookings over four ad sets is 15 each. granvl never changes the event of an ad set that exists: propose a new, paused ad set, and let the user decide.
+
 #### `list_custom_audiences` `{ account_id }`
 
 The account's saved custom / lookalike audiences (id, name, subtype, approx size) → provide ids to `create_meta_adset` (`custom_audience_ids` / `excluded_custom_audience_ids`). Read-only.

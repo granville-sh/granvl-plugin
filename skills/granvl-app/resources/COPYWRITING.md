@@ -154,6 +154,8 @@ was. The rationale is also what a human reads when deciding whether to test it.
 | `list_copy_lines`   | Read the library. Filter by kind, surface, status, angle, ICP, or text. |
 | `create_copy_lines` | Save a batch. Needs kind, surface, body, rationale per line.            |
 | `update_copy_line`  | Edit a line, or set status. "Delete" copy = `status: 'archived'`.       |
+| `get_copy_brief`    | Read before writing: product, ICP, angle, lines you have and what is missing. |
+| `get_strategy_brief` | The same product, ICP and angle with their evidence, without the lines. |
 
 `list_copy_lines` returns `opening_three_lines` for every row, so you can
 judge an ad body the way a reader meets it without re-deriving the split.

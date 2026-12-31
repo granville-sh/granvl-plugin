@@ -500,6 +500,20 @@ Same iframe blind spot as 2c, but for **lead-capture forms** instead of booking 
 
 **Privacy:** the listener captures only the success signal + provider name. Booking details (invitee name, email, time, etc.) never leave the visitor's browser — same zero-PII guarantee as the rest of the system.
 
+## 2e. When a flood of submissions closes a funnel's forms
+
+Since 2026-12-30 granvl stops a flood, which is nearly always bots. When far more people submit one funnel within seconds or minutes than a real busy hour brings, every form of that funnel closes for 15 minutes, or for an hour from the second time in a day. Forms that granvl does not see (a vendor's calendar or form in an iframe) are not stopped.
+
+- **What the visitor reads:** "This form is closed for a few minutes and was not sent. Please try again a little later." What they typed stays, and nothing goes to the CRM or the ad platforms.
+- **It opens by itself.** The funnel's page in the dashboard says so, with **Reopen forms** for when the submissions are real. That opens them at once and switches the stop off for that funnel for a day. No tool does it, so tell the user where the button is, and that anyone who may publish can press it.
+- **Do not rebuild the form or change its destination** because of it: nothing on the page is broken.
+- **A big moment is planned** (a TV spot, a mail to a large list): offer to write to granvl support before it (`message_support`), so real people are not stopped.
+- Test links and `send_test_lead` never count towards it.
+
+## 2f. Address suggestions on a form
+
+`update_funnel { address_autocomplete_enabled: true }` suggests addresses while the visitor types and fills in the street, city, state and zip fields. It needs the workspace's own Google Maps key, which the user connects once under Settings → Integrations → Google Maps (no tool for the key). `address_countries: "us,ca"` limits the suggestions. `address_selection_required: true` makes the visitor pick a suggestion: every lead then has a full address, but somebody whose address Google does not know cannot go on, so say that before turning it on.
+
 ---
 
 ## 3. Styling — two clean paths, both precompiled at save
@@ -1115,12 +1129,14 @@ People sign up, watch a recorded class right away, and book a call near the end.
 
 **Good to know:**
 
-- **The page's button at a moment of the video:** `player.button_at` (seconds). Viewers then get no timeline and no chapters. `get` says per page which button waits.
+- **The page's button at a moment of the video:** `player.button_at` (seconds). Viewers then get no timeline and no chapters. `get` says per page which button waits; to pick another, put `data-gv-button` on that element.
 - **Buttons, links and forms inside the video:** `prompts`. A form there goes to the funnel's own destinations and counts as its lead.
 - **An email when somebody watches enough:** `alert_percent`. **A moving thumbnail:** `moving_thumbnail`.
+- **The video in an email** (a webinar reminder, a follow-up): on the dashboard's Videos screen, open the video and pick **Use in an email**. It gives a picture with a play button that links to the page, where the video starts without sound. The video has to be on a published page. No tool makes it: tell the user where it is.
+- **Plays in the user's own Google Analytics or Tag Manager:** sent by default where the page has one; `player.google_analytics: false` stops it.
 - **Two videos against each other:** `add_to_page` with `variant_ids`, one video per version.
 - **Reading it:** `get_workspace_stats` with `videos: true` (all videos) or `video_ids` (full reports, up to 5); `list_session_journeys` says what each visit watched. The lead's `video_watched_percent` also goes to the form's destinations (map it where the destination has a field map) and can be used in the qualification rule.
-- **Limits, for the whole account (an agency and its clients together):** 5 videos, 4 hours in all, 14,000 watched minutes a month; on a trial 3 videos and 3,000 minutes. Starter and Agency plans, not the Website plan. Past the minutes the video leaves the page until the 1st of the next month and the page keeps working. There is nothing to pay for more: a refusal says which limit it was, so relay it.
+- **Limits, for the whole account (an agency and its clients together):** 5 videos, 4 hours in all, 14,000 watched minutes a month; on a trial 3 videos and 3,000 minutes. Every plan but the Website plan has it. Past the minutes the video leaves the page until the 1st of the next month and the page keeps working. There is nothing to pay for more: a refusal says which limit it was, so relay it.
 - **"Video hosting is not on for this workspace":** use an embed instead.
 
 **Making a video better from its figures** (2026-12-30). For "how is my video doing?", and for editing it when you have the user's file:

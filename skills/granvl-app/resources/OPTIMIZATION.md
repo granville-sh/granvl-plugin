@@ -326,7 +326,7 @@ When `CHANNEL_MIX` insight fires (top traffic source converts <70% of funnel-wid
 
 The same check answers "do my ads match my pages?". Run it when the user asks, when `CHANNEL_MIX` fires, or when an ad gets clicks and few leads.
 
-1. **Read both sides in one call.** `get_ad_to_lander_performance { include_copy: true }`. Each ad in `byAd` carries `adText` (what it says); `pages[variantId]` holds what each page it lands on says (`headline`, `subheadline`, `opening`, `buttons`, `prices`, `offerLines`). Start with the ads that spend the most.
+1. **Read both sides in one call.** `get_ad_to_lander_performance { include_copy: true }`. Each ad in `byAd` carries `adText` (what it says); `pages[variantId]` holds what each page it lands on says (`headline`, `subheadline`, `opening`, `buttons`, `prices`, `offerLines`). It returns the 15 ads that spent the most, each with its 3 most visited pages, not the full report; `adsNotShown` means there are more, and `account_id` or `ad_id` reaches them.
 2. **Judge each ad against the page most of its visitors land on.** Take the one main promise in the ad (the offer, price, time, audience or worry it leads with) and look for it in the headline, the subheadline and the first button:
    - **Strong:** the page leads with the same promise.
    - **Partial:** the promise is there, but a detail the ad led with (the price, "2 minutes", "over 60s") is missing or further down.

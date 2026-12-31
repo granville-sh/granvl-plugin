@@ -347,7 +347,7 @@ The same check answers "do my ads match my pages?". Run it when the user asks, w
 One creative often runs in several ad sets. Each ad alone can look too new to judge while the creative has already had a fair chance: $40 in each of three ad sets with no lead is $120 with no lead.
 
 - Read `get_creative_performance` first. It adds up every ad and campaign that used the creative. Judge the creative on that total, and say both numbers: this ad's, and the creative's.
-- It only covers creatives run from the granvl library. An ad made in the ad platform is not in it: say you can't see the creative's total, and ask the user whether the same image or video runs in other ad sets. If it does, add those ads up from `get_spend_summary`.
+- It only covers creatives run from the granvl library. An ad made in the ad platform is not in it: say you can't see the creative's total, and ask the user whether the same image or video runs in other ad sets. If it does, add those ads up from `get_spend_summary` (`level: 'ad'`, every page when `rowCounts` shows more).
 - **No lead on the total, and the total is 2 to 3 times the usual cost per lead:** recommend stopping the creative everywhere it runs.
 - **No lead in one ad set, leads in others:** the creative works. That ad set (its audience or placement) is the question, so recommend stopping that ad only.
 - **`sharedConversions`** are leads from ads that mix several creatives. They can't be credited to one, so don't call a creative leadless on the strength of them.

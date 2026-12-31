@@ -781,7 +781,7 @@ This pulls the version that was live at that visit — even if you've edited sin
 > - Average duration 4 seconds, average scroll 0%
 > - All saw Hero v1 — Question — same HTML version
 >
-> The headline is a question ("Tired of dead-end gigs?") that probably doesn't match the Meta ad copy you're driving with. What's the ad headline that's bringing them in? My guess is the ad promises a benefit ("Earn $25/hr starting Monday") and the LP is asking them an existential question, which feels like a switch-and-bait. Want me to draft a v4 with a benefit headline matching the ad copy?
+> They leave before scrolling, and the first screen ("Tired of dead-end gigs?") never says there are jobs on offer. What does the ad offer them? If it offers local jobs, the page has the right offer but hides it. Want me to draft a v4 that keeps your angle and says what the jobs are on the first screen?
 
 ---
 

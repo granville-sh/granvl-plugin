@@ -327,17 +327,16 @@ When `CHANNEL_MIX` insight fires (top traffic source converts <70% of funnel-wid
 The same check answers "do my ads match my pages?". Run it when the user asks, when `CHANNEL_MIX` fires, or when an ad gets clicks and few leads.
 
 1. **Read both sides in one call.** `get_ad_to_lander_performance { include_copy: true }`. Each ad in `byAd` carries `adText` (what it says); `pages[variantId]` holds what each page it lands on says (`headline`, `subheadline`, `opening`, `buttons`, `prices`, `offerLines`). It returns the 15 ads that spent the most, each with its 3 most visited pages, not the full report; `adsNotShown` means there are more, and `account_id` or `ad_id` reaches them.
-2. **Judge each ad against the page most of its visitors land on.** Take the one main promise in the ad (the offer, price, time, audience or worry it leads with) and look for it in the headline, the subheadline and the first button:
-   - **Strong:** the page leads with the same promise.
-   - **Partial:** the promise is there, but a detail the ad led with (the price, "2 minutes", "over 60s") is missing or further down.
-   - **Weak:** the page leads with something else.
-   - **Can't tell:** `adText` is null, or the promise is spoken in the video or drawn on the image. `list_ad_creatives { preview_ids }` shows you an image from the granvl library; for a video, or an ad made in the ad platform, ask the user. Never guess.
-   An ad that rotates several texts is as strong as its weakest one: name the text that doesn't fit.
-3. **Show a short table:** the ad, what it promises, what the page says, the rating, one suggested fix. Lead with the weak ones that spend the most, and leave the strong ones out unless asked. It is your reading, not a measurement: say so, and give the ad's own numbers beside it.
+2. **Judge the concept, not the wording.** Say in a few words what the ad offers and to whom ("a cash offer for your house", "protect your mortgage so your family keeps the home"). Then ask whether someone who clicked for that finds it on the page:
+   - **Match:** the page offers the same thing to the same people. This is the normal result.
+   - **Mismatch:** the page is about something else: another product or offer, another audience, or a next step the ad didn't lead to (the ad gives away a guide, the page only sells a call). A page that contradicts the ad's offer is one too: the ad says free or $19 a month, the page says $49. Leaving the price out is not.
+   - **Can't tell:** `adText` is null, or the offer is spoken in the video or drawn on the image. `list_ad_creatives { preview_ids }` shows you an image from the granvl library; for a video, or an ad made in the ad platform, ask the user. Never guess.
+   - **Not a mismatch, so don't report it:** a detail from the ad that the page leaves out (a price, "in 10 days", "19 buyers", "2 minutes"), different wording, or a different angle on the same offer. People split test angles on the landing page so they don't have to rebuild the campaign. The variants are meant to differ from the ad and from each other, and the split test decides which angle wins. For an ad offering "a cash offer for your house", a page saying "sell without repairs" is another angle; a page saying "list with our agents" is another offer.
+3. **Answer short.** If every ad you could read matches, say so in a line and stop. Otherwise show only the mismatches, most spend first: the ad, what it offers, what the page offers, one suggested fix. Either way, say how many ads you couldn't judge and why. It is your reading, not a measurement: say so, and give the ad's own numbers beside it.
 
 **Fixing one**
 
-- **Every ad on the page makes the same promise:** draft a variant whose headline says it and split test it as usual.
+- **Every ad on the page makes the same offer:** draft a variant that leads with it and split test it as usual.
 - **Only this ad makes it:** draft a variant for this ad (`create_variant`, weight 0; `angle` to match), publish after the user's yes, and take its `pinnedUrl` (`get_variant`). Everyone else keeps the normal split.
 - **Pointing a Meta ad at it:** granvl can't change the link of an existing ad. Build a copy: `create_meta_ad { copy_from_ad_id, link_url: <pinnedUrl>, creative_ids, … }`. The texts come across, the image or video is picked from the library, and in an ad set that is already running the copy is created paused. The user turns it on beside the original, or changes the link in the ad platform themselves.
 - **Check the claim before it goes on the page.** An ad saying "from $19 a month" is not proof of it. Ask the user to confirm any price, time, saving or guarantee you carry over, and keep to the ad category rules (SKILL.md).
@@ -407,8 +406,9 @@ When the user clicks "Ask Claude →" on a Performance Feed card, you receive a 
 2. get_funnel({ funnel_id })
 3. get_ad_to_lander_performance({ include_copy: true }) and run the promise check (§9)
    No ads for that source, or adText null: ask the user what the ad or post says
-4. Show the user the mismatch and the fix (don't act yet)
-5. On their yes: create_variant that keeps the ad's promise, pinned to the ad or split 50/50 (§9)
+4. Show the user the mismatch and the fix (don't act yet). No mismatch: say so, and look at
+   speed, mobile and the audience of that source instead
+5. On their yes: create_variant that makes the ad's offer, pinned to the ad or split 50/50 (§9)
 ```
 
 ---

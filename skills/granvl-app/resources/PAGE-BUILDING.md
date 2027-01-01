@@ -1197,6 +1197,31 @@ People sign up, watch a recorded class right away, and book a call near the end.
 
 ---
 
+## 8e. Slide decks, and a calendar that opens on the page
+
+A deck page is a slide deck people read at their own pace, with the questions right under it. It does the job of a sales video for people who would rather read.
+
+**Fastest start:** `create_funnel_from_template({ template_slug: "deck-booked-call" })`. One `FORM` page (`/deck`) holds the headline, the deck, the questions and the calendar; then a thank-you page for people who do not qualify and the page after a booking. Rewrite every slide for the client.
+
+**The deck:**
+
+- **Order on the page:** headline, deck, questions, calendar. No button between the deck and the questions.
+- **20 to 50 slides, one idea each.** Slides 1 to 5 carry the whole pitch in short, because many people stop there. The first slides show how to move on; the last one says to answer the questions below.
+- **Mark it up so granvl can count it:** `data-gv-deck` on the deck, `data-slide` and `data-slide-name="What people spend"` on every slide. When your own script turns the slides, keep `data-current-slide="3"` on the deck up to date. Slides are page HTML, so they fit a phone; a PDF or an embedded Google Slides or Canva deck is not counted.
+- **No `data-step` on a slide.** That is for the questions, and turning a slide would count as an answer.
+
+**The calendar in the same spot.** Put the client's inline calendar embed inside `<template data-gv-book>…</template>` beside the form, and set `embedded_widget` on the version. It works on any page with a form, not only a deck:
+
+- A lead who qualifies (every lead, when the funnel has no rule) sees the calendar where the form was. Everyone else goes to the thank-you page as before. Delivery to the CRM does not change.
+- The calendar does not load until then. A booking in it counts as usual and opens the page tagged `booked`.
+- No template on the page: qualified leads go to the thank-you page tagged `qualified`, as in section 8.
+
+**Testing it against a video.** Two versions of the same page, 50 / 50: the deck, and the video page (`get_template_html({ slug: "vsl-booked-call" })`, or the client's own). Give both the same headline promise, the same questions with the same field names, and the same `<template data-gv-book>` block, so the deck or the video is the only difference. The block's heading line takes its look from the deck page: style it to match the video page. Judge it by booked calls (`splitTests`, OPTIMIZATION.md section 1), not by who got to the end.
+
+**Reading it.** `get_funnel_stats` returns `decks`, one per version that was read in the window: `shown` (visits), `slides[]` with `reachedPct` and `typicalSeconds`, `biggestDropAfterSlide`, and what the visits that read to the end did (`readToTheEnd`) against the ones that stopped (`stoppedEarlier`). Most people leave on slide 1 of any deck, so that drop is not counted as the biggest. Under 100 visits, say it is too early. People who finish were often more interested to begin with, so a gap between the two groups is not proof that the deck caused it. Adding or removing slides starts the figures again. The user sees the same under **Slide report** on the funnel.
+
+---
+
 ## 9. Variant metadata — extras
 
 ### Concrete example of the five required fields

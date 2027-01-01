@@ -1086,7 +1086,7 @@ An advertorial is an article-style page that warms people up before the quiz or 
 
 ---
 
-## 8c. On-demand webinars
+## 8c. Webinars with a recording
 
 People sign up, watch a recorded class right away, and book a call near the end. The sign up is the lead; the booking is what the funnel is judged by.
 
@@ -1094,13 +1094,33 @@ People sign up, watch a recorded class right away, and book a call near the end.
 
 **Rules:**
 
-- **Say it is recorded.** Never a made-up start time, a countdown, a number of seats or a "live now" label on a recording.
+- **Say it is recorded.** Never a "live" label, a number of seats or attendees, a fake chat, or a start time or countdown you wrote yourself. The only times allowed are granvl's own sessions (below), because they are real. Say "next session".
 - **Ask what qualifies people in the sign up form.** Changed the dropdown? Update the rule with `set_qualification_rule`. The rule is checked on the form that is submitted. A second form after the video would score everyone who signed up without those answers as not a fit, and their Lead would not be sent.
 - **Two watch pages, the same video on both.** Keep the calendar and any booking link off the `unqualified` one.
 - **The sign up page's video is a short invite, not the class.** Without one, delete its `data-video-slot` section before publishing, or visitors see the placeholder text. Hosted on granvl, keep its `button_at` at null on this page: the form's button is the page's button, and it would wait with the video.
 - **Reminders come from the CRM.** granvl keeps no contact details, so it sends no emails or texts. The form fills the hidden `webinar_link` with the address of the person's own watch page: map it to a CRM field and put it in the reminder.
 - **`conversion_type` stays `LEAD`.** No `data-pages-convert` on the watch pages; set `embedded_widget` on the `watch` variant so bookings are counted.
 - **A booking page of its own** instead of the calendar under the video, when the user asks for one: `create_page({ funnel_id, name: "Book a call", slug: "book", type: "FORM" })`, then `create_variant` on it with the HTML from `get_template_html({ slug: "quiz-booked-call", page_slug: "book" })`, the calendar and `embedded_widget` on that page, and on `watch` a plain `<a class="btn" href="/book">Pick a time</a>` where the calendar was. Keep `type: "FORM"`: a second `qualified` thank-you page could take the sign ups away from the video.
+
+**Sessions that start in a few minutes.** `create_funnel_from_template({ template_slug: "timed-webinar-booked-call" })`, or on any webinar funnel `update_funnel({ funnel_id, webinar: { session_every_minutes: 15 } })`. A session starts every 5, 10, 15, 30 or 60 minutes by the clock, at the same moment for everyone.
+
+- **Sign up page:** granvl fills in and shows this line. Keep the attributes and `hidden`:
+
+  ```html
+  <p data-gv-next-session hidden>Next session starts in <b data-gv-countdown></b> at <span data-gv-session-time></span></p>
+  ```
+
+- **Watch page:** the video in `data-video-slot="webinar"` gets a countdown over it and starts by itself, once. Someone who comes back after it started never waits again; someone who missed it gets the next session. It needs a video hosted on granvl (section 8d): another player shows the countdown and then waits for a press.
+- Many browsers, iPhones above all, block sound until the visitor taps. The recording then starts without sound, with captions, and one tap starts it over with sound. Tell the user when they test it.
+- Pass only what changes; `null` turns a setting off; live pages switch within minutes. The reply lists `problems` when a page lacks its part. A preview shows it all, so check there.
+
+**The replay page.** `create_page({ funnel_id, name: "Replay", slug: "replay", type: "REPLAY" })`, then a variant from `get_page_scaffold({ page_type: "REPLAY" })` and the same video with `add_to_page`.
+
+- **The link:** `get_funnel` returns `webinar.replay_link`; the dashboard has it under the funnel's Settings, Webinar. granvl sends no emails: put it in the email on the user's own platform. It never changes.
+- **Each lead's own link:** add `<input type="hidden" name="replay_link">` to the sign up form and map it to a CRM field. granvl fills it in with the link plus that person's session, so the hours count from there.
+- Without the link people go to the sign up page. `webinar: { replay_hours: 48 }` (1 to 2160, `null` = no end) closes it that long after their session; the sign up page can then say so in an element with `data-gv-replay-closed hidden`.
+- The check runs in the browser. It keeps people on the right path; it does not protect a secret recording.
+- No calendar on it unless everyone may book: leads the rule turned down can have the link too.
 
 **Show the calendar at a moment of the video.** `data-gv-show-at` on any element keeps its contents back until the video gets there: a time (`"18:30"`, `"1:02:00"`) or a share (`"75%"`).
 

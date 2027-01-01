@@ -1114,6 +1114,25 @@ People sign up, watch a recorded class right away, and book a call near the end.
 - Many browsers, iPhones above all, block sound until the visitor taps. The recording then starts without sound, with captions, and one tap starts it over with sound. Tell the user when they test it.
 - Pass only what changes; `null` turns a setting off; live pages switch within minutes. The reply lists `problems` when a page lacks its part. A preview shows it all, so check there.
 
+**Sessions at set times.** `create_funnel_from_template({ template_slug: "scheduled-webinar-booked-call" })` (starts at 8 AM and 12 PM), or on any webinar funnel `update_funnel({ funnel_id, webinar: { session_times: ["08:00", "12:00"], time_zone: "America/New_York" } })`. Every day, up to 12 times, 24 hour clock. Without `time_zone` it is the workspace's. A funnel has one kind of session: setting these turns `session_every_minutes` off, and the other way round.
+
+- **The watch page plays only while a session runs.** Before it: a countdown. Whoever comes late joins at the moment the session is at. After it: the countdown to the next one, so set up the replay page for people who missed it. Visitors read the times in their own time zone.
+- **Sign up page:** the same line as above, with the day, and one more that takes its place in the first 10 minutes of a session, when signing up still lets people join it:
+
+  ```html
+  <p data-gv-next-session hidden>Next session starts in <b data-gv-countdown></b> at <span data-gv-session-time></span> <span data-gv-session-day></span></p>
+  <p data-gv-session-on hidden>A session started at <span data-gv-session-time></span>. Sign up and join it now.</p>
+  ```
+
+- **Add to calendar**, on the watch page (it is the page after sign up). granvl shows the block before a session and fills in the links; the event is named after the page's `<h1>`, links back to the page and reminds them 10 minutes before:
+
+  ```html
+  <section data-gv-add-to-calendar hidden>Your session starts <span data-gv-session-day></span> at <span data-gv-session-time></span>.
+    <a data-gv-calendar="google">Google</a> <a data-gv-calendar="file">Apple or Outlook</a></section>
+  ```
+
+- **Send the replay link after the session**, not in the first email: it opens the recording right away.
+
 **The replay page.** `create_page({ funnel_id, name: "Replay", slug: "replay", type: "REPLAY" })`, then a variant from `get_page_scaffold({ page_type: "REPLAY" })` and the same video with `add_to_page`.
 
 - **The link:** `get_funnel` returns `webinar.replay_link`; the dashboard has it under the funnel's Settings, Webinar. granvl sends no emails: put it in the email on the user's own platform. It never changes.

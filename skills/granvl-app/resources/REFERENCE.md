@@ -59,7 +59,7 @@ Provide `domain_id: null` to disconnect. No `status` arg — `publish_funnel` / 
 
 Phone calls (default off; "Phone call outcomes"): `phone_tap_converts` (a `tel:` tap also fires the conversion, like `data-pages-convert`; taps count either way), `call_tracking_enabled` (the page hands its session id to the call platform), `send_qualified_calls_to_ads` (qualified calls go to the ad platforms as `conversion_type`). The reply's `phone_calls` echoes them.
 
-`webinar: { session_every_minutes?, replay_hours? }`: PAGE-BUILDING §8c.
+`webinar`: PAGE-BUILDING §8c.
 
 `cookie_banner: { mode?, position?, policy_url?, text?, notice_text? }`: **off by default**, change it only when the user asks. Modes: PAGE-BUILDING §1c.
 

@@ -124,7 +124,7 @@ Changed 2026-12-30 (an argument, no new tool, nothing to refresh): `triage_searc
 
 Changed 2026-12-30 (result fields, no new tool, nothing to refresh): `get_creative_performance` and `get_spend_summary` rows with a Meta video ad carry `video`: `hookRate`, `holdRate` and how much of it people watched (CREATIVE.md section 9 says what each one tells you to change).
 
-Changed 2026-12-31 (arguments, no new tool, nothing to refresh): `update_funnel` takes `webinar` (session times for a recorded webinar and the replay's end), `get_funnel` returns it with the `replay_link` for the user's emails, and pages can be type `REPLAY`. PAGE-BUILDING.md section 8c.
+Changed 2026-12-31 (arguments, no new tool, nothing to refresh): `update_funnel` takes `webinar` (sessions of a recorded webinar, every few minutes or at `session_times` in a `time_zone`, and the replay's end), `get_funnel` returns it with the `replay_link` for the user's emails, and pages can be type `REPLAY`. PAGE-BUILDING.md section 8c.
 
 Changed 2026-12-30 (result fields, no new tool, nothing to refresh): `get_spend_summary` and `get_ad_to_lander_performance` rows carry `booked`, `won`, `costPerBooked`, `costPerWon` and `leadsWithOutcome` (see "Answering spend + optimization questions" below).
 
@@ -508,7 +508,9 @@ stopped all of a sudden"                   while: PAGE-BUILDING.md §2e. Else ge
 
 "Webinar / free class funnel"            → create_funnel_from_template (webinar-booked-call: watch right
                                            away; timed-webinar-booked-call: the next session
-                                           starts in a few minutes) → PAGE-BUILDING.md §8c
+                                           starts in a few minutes; scheduled-webinar-booked-call:
+                                           at set times, such as 8 AM and 12 PM)
+                                           → PAGE-BUILDING.md §8c
 "Send the webinar replay"                → get_funnel (webinar.replay_link), then the user's own
                                            email platform: granvl sends no emails
 
@@ -840,7 +842,7 @@ bring junk leads?"
 
 ## Platform templates — instantiate, then ADAPT
 
-Granvl ships a published template gallery (`list_templates`): multi-page funnels with proven structure — e.g. **Card quiz** (`quiz-cards`), **Full-screen quiz** (`quiz-fullscreen`), **Ebook + quiz** (`ebook-quiz`), **Quiz + Booked call** (`quiz-booked-call`: people who qualify see the booking calendar right after the quiz, everyone else a thank-you page), **VSL + Booked call** (`vsl-booked-call`: a sales video and the questions on one page, then the same calendar and thank-you pages, and a page after the booking), **Advertorial + Quiz + Booked call** (`advertorial-quiz-call`: a warm-up article split-tested against sending the same traffic straight to the quiz), **On-demand webinar + Booked call** (`webinar-booked-call`: sign up, watch the recorded class, book near the end), **Timed webinar + Booked call** (`timed-webinar-booked-call`: the same, with a next session on the sign up page, a countdown before the recording starts, and a replay page). Each card carries `previewUrl` (a live example) and `previewImageUrl` (a screenshot) — surface those so the **user picks**; never choose a template for them. `list_templates` also returns `workspaceTemplates`: funnels this workspace saved as its own templates (`ws-…` slugs, `duplicate_funnel { save_as_template: true }`), visible to no one else. Offer those alongside granvl's when the user asks to start from a template; the contract below is the same (a saved template's forms also start on the fallback).
+Granvl ships a published template gallery (`list_templates`): multi-page funnels with proven structure — e.g. **Card quiz** (`quiz-cards`), **Full-screen quiz** (`quiz-fullscreen`), **Ebook + quiz** (`ebook-quiz`), **Quiz + Booked call** (`quiz-booked-call`: people who qualify see the booking calendar right after the quiz, everyone else a thank-you page), **VSL + Booked call** (`vsl-booked-call`: a sales video and the questions on one page, then the same calendar and thank-you pages, and a page after the booking), **Advertorial + Quiz + Booked call** (`advertorial-quiz-call`: a warm-up article split-tested against sending the same traffic straight to the quiz), **On-demand webinar + Booked call** (`webinar-booked-call`: sign up, watch the recorded class, book near the end), **Timed webinar + Booked call** (`timed-webinar-booked-call`: the same, with a next session on the sign up page, a countdown before the recording starts, and a replay page), **Scheduled webinar + Booked call** (`scheduled-webinar-booked-call`: sessions at set times, with add to calendar after sign up). Each card carries `previewUrl` (a live example) and `previewImageUrl` (a screenshot) — surface those so the **user picks**; never choose a template for them. `list_templates` also returns `workspaceTemplates`: funnels this workspace saved as its own templates (`ws-…` slugs, `duplicate_funnel { save_as_template: true }`), visible to no one else. Offer those alongside granvl's when the user asks to start from a template; the contract below is the same (a saved template's forms also start on the fallback).
 
 The contract after `create_funnel_from_template`:
 

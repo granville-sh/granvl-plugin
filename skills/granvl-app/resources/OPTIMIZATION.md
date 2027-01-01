@@ -35,25 +35,36 @@ Below 100 visitors per variant, **don't make any pause/promote/archive recommend
 
 > "v2 only has 73 visitors — too early to call. Each variant should have at least 100 before any decision is robust. Want to wait for that or push it now anyway?"
 
-### Promotion threshold: ≥500 visitors per variant + 1.4× ratio
+### Who is winning: read `splitTests`
+
+`get_funnel_stats` returns `splitTests`, one entry per page with two or more versions: `{ pageId, judgedBy, state, leaderVariantId, clearlyBeatenVariantIds, summary }`. It is the same answer the dashboard's variants table shows.
+
+- **What decides (`judgedBy`)**: booked leads per visitor. With no booked lead yet, qualified; with no rule either, conversions. A page before the form is judged on click-throughs. Won is shown but never decides by itself. A person can pick another with `update_funnel({ leading_metric })`.
+- **`state`**: `winner` = at least 10 of what decides it and ahead of every other version by more than chance (95%). `leading` = the best rate, from 5. `early` = fewer than 5: keep running. `none` = nothing to compare.
+- **Booked** counts a lead the CRM or a person moved to Booked or further (also if it was lost later) and a booking on a calendar on the page or its thank-you page.
+- A version whose leads have no known outcome yet is never called beaten. Ask for outcomes before you pause it.
+
+A version can win on form fills and lose on booked. Say so when that happens: it is the reason to judge on booked.
+
+### Promotion threshold: a winner, ≥500 visitors
 
 To recommend `set_weights` 100/0 (promote winner, kill others), all of these must hold:
 
+- The page's `splitTests` state is **`winner`**
 - Winner has **≥500 visitors**
 - Each other ACTIVE variant has **≥200 visitors** (else not a fair comparison)
-- Winner's primary-metric rate is **≥1.4× the next-best** (use `qualifiedConvRatePct` if the funnel has a qualification rule, else `convRatePct`)
 - The winner's lead **holds across the top 2–3 audience cohorts** when there's enough cohort traffic — see [§5 Cohort stratification](#cohorts). At minimum the lead must hold on mobile + desktop separately.
 
-Why 1.4×? It's the ratio at which a 5%-vs-7% test reaches ~95% confidence at n=500 each. Below this you're flipping a coin on a real difference.
+How big a gap is that? With the same traffic on each, about 24 booked against 12, or 31 against 14.
 
-**Cohort caveat**: if the headline winner loses on a major cohort, DO NOT promote even if the funnel-wide gap clears 1.4×. Run `get_cohort_comparison(funnel_id)` before any promotion call.
+**Cohort caveat**: if the headline winner loses on a major cohort, DO NOT promote even if the page has a winner. Run `get_cohort_comparison(funnel_id)` before any promotion call.
 
 ### Pause threshold: ≥200 visitors + clear loser
 
 Pausing one variant (route its traffic to the rest) is less aggressive than full promotion. Lower bar:
 
 - Loser has **≥200 visitors**
-- Loser's conv rate is **<60% of the leader's** rate
+- Loser is in **`clearlyBeatenVariantIds`**
 - Leader has **≥200 visitors**
 
 Action: `set_weights` with the loser at `weight: 0` (redistribute the rest across the survivors). The loser stays on the page (so analytics history is preserved) but gets 0 traffic.
@@ -78,11 +89,11 @@ Re-running the math every day and promoting whenever the number "looks good" inf
 - Promote when the threshold above is hit, OR
 - Wait until the user explicitly asks for a verdict
 
-If the user asks "what's the latest?", you can describe trends without recommending action. *"v2 widened its lead to 1.6× this week, but we're at 412 visitors — needs ~88 more before I'd promote."*
+If the user asks "what's the latest?", you can describe trends without recommending action. *"v2 is ahead with 8 booked against 5 this week; it needs at least 10 and a clear gap before I'd promote."*
 
 ### Don't call by absolute conv rate alone
 
-A variant at 9% conv rate can be the LOSER if the other variant is at 13%. Always compare to the field. Use ratios.
+A variant at 9% conv rate can be the LOSER if the other variant is at 13%. Always compare to the field.
 
 ### Don't ignore segment behavior
 
@@ -118,7 +129,7 @@ If one variant has 5× the visitors of another with similar weight, the high-tra
 
 ## <a name="qualified"></a>4. Qualified-rate optimization (the closed-loop signal)
 
-When the funnel has a qualification rule or webhook updates, the conversion rate isn't the headline number — the **qualified conversion rate** is. A variant that wins on raw conversions but loses on qualified leads is the variant you ship LESS of.
+When the funnel has a qualification rule or webhook updates, the conversion rate isn't the headline number — the **qualified conversion rate** is. A variant that wins on raw conversions but loses on qualified leads is the variant you ship LESS of. Once any lead has booked, the booked rate goes ahead of both (`splitTests.judgedBy`, §1).
 
 ### Detect whether qualified data is meaningful
 
@@ -439,11 +450,11 @@ Variant A might win 6% to 4% overall but only because mobile is 10% to 4% (great
 
 ## Reference: thresholds at a glance
 
-| Decision | Per-variant visitor floor | Primary-metric gap | Other |
+| Decision | Per-variant visitor floor | Gap | Other |
 |---|---|---|---|
 | Make any pause/promote call | 100 | — | — |
-| Recommend `paused` | 200 | <60% of leader | — |
-| Recommend `promoted` (set_weights 100/0) | 500 | ≥1.4× next-best | Holds on top 2–3 cohorts (`get_cohort_comparison`); use `qualifiedConvRatePct` if rule is set |
+| Recommend `paused` | 200 | in `clearlyBeatenVariantIds` | — |
+| Recommend `promoted` (set_weights 100/0) | 500 | `splitTests` state `winner` | Holds on top 2–3 cohorts (`get_cohort_comparison`) |
 | Flag mobile gap | 50 mobile + 50 desktop | mobile <60% of desktop | — |
 | Flag perf | n/a | LCP avg >2500ms over ≥100 samples | — |
 | Flag channel mix | top source ≥100 | top source <70% of funnel-wide rate | — |

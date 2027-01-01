@@ -265,7 +265,7 @@ get_funnel_stats({ funnel_id: "<id>" })
 
 Check the promotion criteria:
 - Winner's visitors > 500? ✅
-- Winner's primary-metric rate > 140% of next-best? Calculate from `convRatePct` (or `qualifiedConvRatePct` if the funnel has a qualification rule).
+- `splitTests` state for the page is `winner`? Its `summary` says on what (booked, qualified or conversions).
 
 ### Step 2 — Run the cohort check (Simpson's-paradox guard)
 
@@ -846,7 +846,7 @@ The rule only applies going forward — existing form submissions aren't retro-e
 get_funnel_stats({ funnel_id: "<id>" })
 ```
 
-Confirm: visitors ≥500 per variant, gap ≥1.4×, primaryMetric leader is v3.
+Confirm: visitors ≥500 per variant, `splitTests` state is `winner` and its leader is v3.
 
 ### Step 2 — Cohort check
 

@@ -1057,7 +1057,7 @@ A `CONVERSION + action=form_submit` says the visitor submitted; a `LeadQualifica
 
 **What happens to leads that do not fit**: `set_qualification_settings { funnel_id, show_unqualified_in_stats?, fire_unqualified_to_ads? }`. By default they stay in the funnel's numbers (`true`) and are not sent to the ad platforms (`false`), so the ads learn from the leads that fit. Change either only when the user asks.
 
-**Optimization implication:** compare variants on the funnel's `leadingMetric` from `get_funnel_stats` (booked rate once the CRM reports, fit rate once a rule exists, else conversion rate) and name it. Fit and outcome are two signals: a variant with a high fit rate and a low booked rate means the rule needs tightening, not that the variant lost. Qualified vs. unqualified leads can also route to different thank-you pages (`qualification_audience` on TY pages) — recipe in [resources/PAGE-BUILDING.md](./resources/PAGE-BUILDING.md) §8.
+**Optimization implication:** split tests are won on booked leads per visitor, not form fills. `get_funnel_stats` → `splitTests` names the leader or winner per page and what decided it (`judgedBy`: booked once a lead booked, before that qualified, before that conversions); say which one you used. Fit and outcome are two signals: a variant with a high fit rate and a low booked rate means the rule needs tightening, not that the variant lost. Qualified vs. unqualified leads can also route to different thank-you pages (`qualification_audience` on TY pages) — recipe in [resources/PAGE-BUILDING.md](./resources/PAGE-BUILDING.md) §8.
 
 ---
 
@@ -1100,11 +1100,11 @@ Every `create_variant` **and** `bulk_create_variants` call **requires** five att
 
 ## Optimization heuristics — when to recommend each action
 
-Read variant stats from `get_funnel_stats` (NOT `get_funnel` — structure-only) and apply this tree. Prefer the qualified-rate signal when the funnel has qualification data. For channel/audience/creative questions use `get_segmented_stats(funnel_id, dimension)` (`utmSource` / `device` / `headlineType` / etc.); ignore tiny-sample buckets.
+Read variant stats from `get_funnel_stats` (NOT `get_funnel` — structure-only) and apply this tree. Who is ahead comes from `splitTests` (one entry per tested page): `state: 'winner'` means at least 10 of what decides the test (`judgedBy`) and a gap too big to be luck; `'leading'` means the best rate so far, from 5; `'early'` means wait. Do not work out a winner from form fills yourself. For channel/audience/creative questions use `get_segmented_stats(funnel_id, dimension)` (`utmSource` / `device` / `headlineType` / etc.); ignore tiny-sample buckets.
 
-- **Sample-size gate:** visitors per variant < 100 → "not enough data yet"; no pause/promote below the floor regardless of conv rate.
-- **Pause** when a variant has >200 visitors and a conv rate <30% of the leader's (leader also >200 visitors). Action: `set_weights` — loser to 0, redistribute (weights still sum to 100). Weight 0 IS the pause signal.
-- **Promote (winner takes all)** when one variant has >500 visitors, conv rate >140% of next-best, AND the gap holds across mobile + desktop separately (no Simpson's-paradox flips). Action: `set_weights` winner 100, others 0.
+- **Sample-size gate:** visitors per variant < 100 → "not enough data yet"; no pause/promote below the floor regardless of rate.
+- **Pause** a variant listed in `clearlyBeatenVariantIds` once it has >200 visitors. Action: `set_weights` — loser to 0, redistribute (weights still sum to 100). Weight 0 IS the pause signal.
+- **Promote (winner takes all)** when the page's `state` is `'winner'`, the winner has >500 visitors, AND the gap holds across mobile + desktop separately (no Simpson's-paradox flips). Action: `set_weights` winner 100, others 0.
 - **Flag, don't act:** mobile vs desktop conv gap >2×; top traffic source converting <50% of funnel average; one geo >50% of conversions but <20% of visitors (possible bot inflation). Tell the user, pointing at the funnel detail page.
 - **Archive** a variant only after ≥14 days at weight 0 AND user confirmation. `delete_variant` soft-deletes (archives) — it preserves the audit trail; never suggest anything harder.
 - **Pinned ad traffic biases a test.** A visit through a variant's `pinnedUrl` (`?gv_pin=`) was not assigned by the split. Those views and conversions are tagged (`metadata.pinned`) and the auto-optimizer leaves them out of its winner math, but `get_funnel_stats` / `get_variant_stats` / `get_optimization_suggestions` still count them. Before you pause or promote on a page where ads pin to an in-rotation variant, say its numbers include pinned ad traffic; better, keep pinned variants at weight 0 so the split stays clean.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "granvl",
-  "version": "1.0.1-8384d4e7a8b0",
+  "version": "1.0.1-56f93656836c",
   "description": "Build, deploy, A/B test and optimize landing pages and paid campaigns on granvl — hosting, first-party analytics and privacy-first lead delivery, driven from your AI agent.",
   "author": {
     "name": "Granville Technologies Inc.",
@@ -25,7 +25,7 @@
       "interface": {
         "displayName": "granvl",
         "shortDescription": "Build and test landing pages",
-        "longDescription": "granvl connects your agent to a marketing workspace. For marketers, agencies and founders running paid traffic: create funnels, write and publish landing pages and quizzes, split traffic between variants, read first-party visitor and conversion analytics joined to ad spend, configure lead delivery to your CRM, and build paused Google, Meta and Microsoft campaigns. Limits: granvl never enables an ad campaign or raises a budget on its own; a person does that in the ad platform. Lead contact details go from the visitor's browser to your CRM and are not stored by granvl. A granvl account is required.",
+        "longDescription": "granvl connects your agent to a marketing workspace. For marketers, agencies and founders running paid traffic: create funnels, write and publish landing pages and quizzes, split traffic between variants, read first-party visitor and conversion analytics joined to ad spend, configure lead delivery to your CRM, and build paused Google, Meta and Microsoft campaigns. Limits: granvl never enables an ad campaign or raises a budget on its own; a person does that in the ad platform. Lead contact details go from the visitor's browser to your CRM; granvl keeps at most a sealed 21-day copy its servers cannot read. A granvl account is required.",
         "developerName": "Granville Technologies Inc.",
         "category": "Business & Operations",
         "capabilities": [

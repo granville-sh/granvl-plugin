@@ -10,9 +10,16 @@ The full authoring guide for variant HTML: form wiring, quizzes, embeds, styling
 
 ---
 
-## 1. Forms — zero-PII by design; external destination is the primary path
+## 1. Forms — contact details go to the destination, not to granvl
 
-**Granvl never stores form content.** Form submissions are zero-PII by design — there is nowhere on granvl's side that could ever hold an email, phone, or address from a form. This is a structural privacy guarantee, not a soft policy.
+**Granvl never holds contact details it can read.** An email, phone, name or address goes from the visitor's browser straight to the destination. What granvl stores is the lead's non-identifying answers (a quiz choice, a coverage amount) for 180 days, and for the email and phone a one-way code used to spot duplicates.
+
+**Lead receipts (the one full copy, sealed).** Where a workspace has them on, the visitor's browser also encrypts a copy of the whole submission before it is sent, and granvl keeps that sealed copy for 21 days. granvl's servers cannot open it; the key is held offline. It is a safety net for leads a CRM lost, not a place to read leads. When a user asks what granvl keeps, say this, never "granvl has no copy at all".
+
+- **On or off:** Settings → Lead receipts shows it, with the storage region (Canada or the United States). Only an owner or admin can change it. Turning it on takes effect on each funnel's next publish; turning it off stops new copies at once.
+- **Getting leads back:** an owner or admin opens the funnel → Settings → Conversion → **Request lead recovery**, picks dates within the last 21 days and gives a reason. granvl support opens the copies and sends the leads back securely.
+- **You cannot do either:** there is no tool for it, on purpose, and support does not act on an email or a `message_support` message alone. Point the user to the button, soon: a copy is gone after 21 days. Leads sent while receipts were off cannot be recovered.
+- Fix the delivery too: `get_form_destinations`, then `send_test_lead`.
 
 **Implication:** every form on a Granvl-served page MUST point at an external destination (Formspree, GHL, HubSpot, ActiveCampaign, Supabase, Klaviyo for ecommerce newsletter / waitlist sign-ups, etc.) for the lead to actually be captured. The `/api/form-submit` fallback exists but only fires the analytics event + handles the `_next` redirect — it does not persist field values. A funnel without a configured form destination will see zero leads in the user's CRM.
 

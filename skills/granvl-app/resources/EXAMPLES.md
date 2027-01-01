@@ -795,7 +795,7 @@ This pulls the version that was live at that visit — even if you've edited sin
 get_funnel({ funnel_id: "<id>" })
 ```
 
-(`get_funnel`'s response includes `formFieldHints` — distinct field names parsed from the variant HTML's `<input/select/textarea name="">` attributes. Past submissions are NOT used to derive these because form content is never stored on Granvl servers — zero-PII rule, see SKILL.md.) The user's form needs to capture `role` and `employees` (or whatever names they use). Field names are case-sensitive.
+(`get_funnel`'s response includes `formFieldHints` — distinct field names parsed from the variant HTML's `<input/select/textarea name="">` attributes. Past submissions are NOT used to derive these because granvl keeps no readable contact details, see PAGE-BUILDING.md section 1.) The user's form needs to capture `role` and `employees` (or whatever names they use). Field names are case-sensitive.
 
 ### Step 2 — Set the rule
 

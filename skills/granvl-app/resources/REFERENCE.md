@@ -1149,7 +1149,7 @@ When a visitor hits `/some-slug` on a custom domain pointed at Granvl:
 
 ## Form submission pipeline
 
-**Zero-PII by design.** There is nowhere on Granvl's side that could ever hold form-submitted PII. Form CONTENT is never persisted on Granvl servers, regardless of which submission path is used.
+**No readable contact details on granvl's side**, whichever path a form takes. What is kept, and sealed lead receipts: PAGE-BUILDING.md section 1.
 
 `POST /api/form-submit` (the auto-rewritten form action when no external destination is configured) receives form-encoded data. Path:
 

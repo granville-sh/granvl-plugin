@@ -5,7 +5,7 @@ granvl is an AI-native landing-page and performance-analytics platform. This plu
 ## What it contains
 
 - **MCP connector** — the remote granvl MCP server at `https://app.granvl.com/api/mcp` (Streamable HTTP, OAuth 2.1 with PKCE). It is the only thing the plugin connects to. Sign in with your granvl account when the client asks; every tool call is scoped to the workspace you choose.
-- **granvl-app skill** — the usage guide the agent reads before building: page-building rules, form and conversion-tracking conventions, the Google / Meta / Microsoft campaign playbooks, and how to read granvl's analytics. Skill version: `1.0.1-8384d4e7a8b0`.
+- **granvl-app skill** — the usage guide the agent reads before building: page-building rules, form and conversion-tracking conventions, the Google / Meta / Microsoft campaign playbooks, and how to read granvl's analytics. Skill version: `1.0.1-56f93656836c`.
 
 Nothing in this plugin runs locally: no scripts, no hooks, no local servers. The skill is documentation; the connector is a URL.
 
@@ -15,7 +15,7 @@ Create funnels and pages, write and publish page variants, split traffic between
 
 ## Data
 
-Lead contact details never pass through granvl: forms post from the visitor's browser directly to the CRM or destination you configure. granvl stores first-party analytics events and the lead's non-identifying answers for 180 days. Ad-platform credentials are entered in the granvl dashboard, never through a tool. Privacy policy: https://app.granvl.com/privacy · Terms: https://app.granvl.com/terms · Support: support@granvl.com
+Forms post from the visitor's browser directly to the CRM or destination you configure. granvl stores first-party analytics events and the lead's non-identifying answers for 180 days, and never contact details it can read. Where lead receipts are on (they are for new workspaces; Settings → Lead receipts), it also keeps a copy of each submission for 21 days, encrypted in the visitor's browser with a key its servers do not hold. Ad-platform credentials are entered in the granvl dashboard, never through a tool. Privacy policy: https://app.granvl.com/privacy · Terms: https://app.granvl.com/terms · Support: support@granvl.com
 
 ## Requirements
 

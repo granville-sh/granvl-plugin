@@ -79,7 +79,7 @@ Declare `ad_category` (NONE included; you classify the offer, SKILL.md "Restrict
 
 ## Microsoft differences worth knowing
 
-- Negative keywords support only PHRASE and EXACT (`add_microsoft_negative_keywords`) — no broad negatives.
+- Negative keywords support only PHRASE and EXACT (`add_microsoft_negative_keywords`) — no broad negatives. A negative that would stop a keyword of that same ad group or campaign is refused with `blocks_target_keyword` and nothing is added: leave it out and send the rest.
 - `countries` currently supports US / CA / GB / AU — ask before assuming another market works. Sub-country targeting has no such limit: resolve any place with `search_microsoft_locations`.
 - Conversion tracking is the UET tag (domain-level, Settings → Tracking) — there is no GA4-import equivalent; Max Conversions optimizes against UET goals only.
 - **A UET tag is not conversion tracking.** granvl fires exactly one UET event, action `lead`. Microsoft only counts a conversion when an Event goal matches it (operator Equals). Its own goal wizard suggests names like `submit_lead_form`, which looks right, matches nothing, and reports zero conversions forever while the tag, the pages, and the goal all read as configured. Run `get_microsoft_conversion_goals` before recommending MAXIMIZE_CONVERSIONS or diagnosing "no conversions in Microsoft"; if nothing matches, have the user create an Event goal with Action = `lead`.
